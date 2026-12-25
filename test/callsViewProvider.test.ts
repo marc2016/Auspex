@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 
 const executeCommand = vi.fn();
 
@@ -16,6 +16,7 @@ vi.mock('../src/utils/navigation', () => ({ openFileInEditor: vi.fn() }));
 
 import { AuspexCallsViewProvider } from '../src/providers/CallsViewProvider';
 import { CallGraphService } from '../src/analyzer/calls/callGraphService';
+import type { LspCallSource } from '../src/integrations/callHierarchy/lspCallSource';
 import { CallGraphBuilder } from '../src/analyzer/calls/callGraphBuilder';
 import { TreeAggregator } from '../src/analyzer/treeAggregator';
 import { openFileInEditor } from '../src/utils/navigation';
@@ -59,7 +60,7 @@ describe('AuspexCallsViewProvider', () => {
   let service: CallGraphService;
   let snapshot: AnalysisSnapshot;
   let posted: any[];
-  let queryDetailed: ReturnType<typeof vi.fn>;
+  let queryDetailed: Mock<LspCallSource['queryDetailed']>;
   let mode: 'onDemand' | 'background' | 'off';
   let provider: AuspexCallsViewProvider;
   const startScan = vi.fn();

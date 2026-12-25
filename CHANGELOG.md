@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The **Auspex** output channel lists the carrier functions of string references with counts, marking configured dispatchers.
 
 ### Changed
+- **Dependencies**: `simple-git` 4 and current build and test tools fix the known vulnerabilities `npm audit` reported for the extension. Git now runs without the `GIT_*`, `EDITOR` and `PAGER` environment variables VS Code was started with.
 - Switching the active editor no longer replaces the function in the Calls view with the file (the view keeps its function).
 - **More precise call resolution**: ES imports and `require` of relative modules, `new X()` and TypeScript type annotations are used to resolve calls as certain; built-in method names on objects of unknown type (`map.get()`, `list.push()`, ...) and ambiguous method names no longer create inferred edges, and in ES modules unimported names are not linked to other files. On Auspex itself, inferred edges dropped from 55 % to 4 %. Call counts in CodeLens and the Calls view become smaller but more reliable.
 - **Treemap structure for constructor functions**: methods assigned to `this` were previously shown as nested helpers of the constructor body (`Cart > add()` under `Cart()`); they are now shown as `add()` directly under the `Cart` container. Code Health scores of affected files may change.

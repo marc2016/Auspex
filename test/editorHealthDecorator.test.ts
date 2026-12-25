@@ -14,10 +14,12 @@ vi.mock('vscode', () => {
         fsPath: [base.fsPath, ...segments].join('/'),
       })),
     },
-    Range: vi.fn().mockImplementation((startLine, startChar, endLine, endChar) => ({
-      start: { line: startLine, character: startChar },
-      end: { line: endLine, character: endChar },
-    })),
+    Range: vi.fn().mockImplementation(function (startLine, startChar, endLine, endChar) {
+      return {
+        start: { line: startLine, character: startChar },
+        end: { line: endLine, character: endChar },
+      };
+    }),
     MarkdownString: vi.fn().mockImplementation(function (this: any) {
       this.value = '';
       this.isTrusted = false;
@@ -67,10 +69,7 @@ describe('EditorHealthDecorator', () => {
       'editorGutter.showHealthy': true,
     };
 
-    decorator = new EditorHealthDecorator(
-      { fsPath: '/extension' } as any,
-      '/workspace'
-    );
+    decorator = new EditorHealthDecorator({ fsPath: '/extension' } as any, '/workspace');
 
     mockTree = {
       name: 'root',
