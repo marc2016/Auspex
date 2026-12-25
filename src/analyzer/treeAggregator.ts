@@ -424,7 +424,7 @@ export class TreeAggregator {
   buildFileChildren(
     file: ParsedFileInfo,
     fileStats?: FileCommitStat,
-    fileKnowledge?: Partial<KnowledgeSummary>
+    fileKnowledge?: Pick<TreeNode, 'primaryAuthor' | 'primaryAuthorPercentage' | 'knowledgeRisk'>
   ): TreeNode[] {
     const fileChildren: TreeNode[] = [];
     const classMap = new Map<string, TreeNode>();

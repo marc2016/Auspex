@@ -54,8 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Call diagram loading indicator**: while a call diagram loads, the canvas shows a spinner with the current step (1 of 3: waiting for the analysis, building the structure, computing the layout), the number of functions and the elapsed time, instead of a small text in the toolbar. Focus tabs waiting for workspace data show it too. During a re-layout the previous diagram stays visible, dimmed and still pannable; the indicator appears after 0.3 s, so fast updates do not flash. The "no functions" and "layout failed" messages are shown centered in the canvas.
 
 ### Fixed
+- **Coupling graph**: opening it with German as the language no longer crashes the view.
 - **Call diagram**: choosing, changing or clearing the folder restriction fits the view to the new diagram (a small folder no longer appears as tiny boxes in a corner). New analysis results still keep the viewport.
+- **Treemap**: selecting a file highlights the files coupled to it again, with their coupling percentage.
 - **Call diagram**: a layout that finishes while the tab has no size (for example in a background tab) is no longer fitted to zoom 0; the fit runs as soon as the canvas has a size.
+- **Treemap texts**: the Code Health legend names the range 6-8, and the German tooltip no longer shows "undefined" for files with several coupling partners.
 - **Call diagram**: a folder restriction or focus without any functions shows the empty message instead of an empty canvas.
 
 ---

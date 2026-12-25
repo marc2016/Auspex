@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import * as d3 from 'd3';
 import type { TreeNode } from '../../../src/analyzer/types';
 import { WEBVIEW_STRINGS, type Language } from '../i18n';
+import { coupledDegreeByPath } from '../utils/coupling';
 import { getCodeHealthColor } from './SystemMapViewer';
 import { Icon } from './Icon';
 import { mdiInformationOutline } from '@mdi/js';
@@ -382,16 +383,7 @@ export const TreemapViewer: React.FC<Props> = ({
   const isLight = useIsLightTheme();
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
 
-  const selectedCoupledMap = useMemo(() => {
-    if (!selectedNode?.temporalCoupling || selectedNode.temporalCoupling.length === 0) {
-      return null;
-    }
-    const map = new Map<string, number>();
-    for (const c of selectedNode.temporalCoupling) {
-      map.set(c.partnerPath, c.couplingDegree);
-    }
-    return map;
-  }, [selectedNode]);
+  const selectedCoupledMap = useMemo(() => coupledDegreeByPath(selectedNode), [selectedNode]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -526,7 +518,7 @@ export const TreemapViewer: React.FC<Props> = ({
     };
 
     const cell = g
-      .selectAll('g')
+      .selectAll<SVGGElement, unknown>('g')
       .data(leaves)
       .join('g')
       .attr('transform', (d: any) => `translate(${d.x0},${d.y0})`)
@@ -759,7 +751,7 @@ export const TreemapViewer: React.FC<Props> = ({
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#f59e0b' }} />
-              <span>{t.codeHealth.warning} (6-8)</span>
+              <span>{t.codeHealth.problematic} (6-8)</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#10b981' }} />

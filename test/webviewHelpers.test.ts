@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { TreeNode } from '../src/analyzer/types';
+import { coupledDegreeByPath } from '../webview/src/utils/coupling';
+import { treeNode } from './fixtures';
 
 // Webview pure helper functions to test
 const CODE_EXTENSIONS = new Set([
@@ -592,8 +594,8 @@ describe('Webview Helpers', () => {
         linesAdded: 0,
         linesDeleted: 0,
         temporalCoupling: [
-          { partnerPath: '/src/repo.ts', partnerName: 'repo.ts', couplingDegree: 0.85, coChanges: 8, symmetricDegree: 0.75 },
-          { partnerPath: '/src/util.ts', partnerName: 'util.ts', couplingDegree: 0.3, coChanges: 3, symmetricDegree: 0.25 },
+          { filePath: '/src/repo.ts', couplingDegree: 0.85, coChanges: 8, totalCommits: 10 },
+          { filePath: '/src/util.ts', couplingDegree: 0.3, coChanges: 3, totalCommits: 10 },
         ],
       };
 
@@ -618,14 +620,11 @@ describe('Webview Helpers', () => {
         linesAdded: 0,
         linesDeleted: 0,
         temporalCoupling: [
-          { partnerPath: '/src/b.ts', partnerName: 'b.ts', couplingDegree: 0.75, coChanges: 6, symmetricDegree: 0.65 },
+          { filePath: '/src/b.ts', couplingDegree: 0.75, coChanges: 6, totalCommits: 10 },
         ],
       };
 
-      const partnerMap = new Map<string, number>();
-      for (const c of selectedNode.temporalCoupling!) {
-        partnerMap.set(c.partnerPath, c.couplingDegree);
-      }
+      const partnerMap = coupledDegreeByPath(selectedNode)!;
 
       function getTileState(path: string) {
         const isSelected = path === selectedNode.path;
@@ -662,12 +661,17 @@ describe('Webview Helpers', () => {
         opacity: 0.35,
       });
     });
+
+    it('has no coupled partners without a selection or without couplings', () => {
+      expect(coupledDegreeByPath(null)).toBeNull();
+      expect(coupledDegreeByPath({ temporalCoupling: [] } as unknown as TreeNode)).toBeNull();
+    });
   });
 
   describe('getKnowledgeColor', () => {
     it('returns crimson red for high monopoly risk', async () => {
       const { getKnowledgeColor } = await import('../webview/src/components/TreemapViewer');
-      const highRiskNode: TreeNode = {
+      const highRiskNode = treeNode({
         name: 'core.ts',
         path: '/src/core.ts',
         type: 'file',
@@ -677,7 +681,7 @@ describe('Webview Helpers', () => {
         primaryAuthor: 'Alice',
         primaryAuthorPercentage: 90,
         knowledgeRisk: 'high',
-      };
+      });
 
       const lightColor = getKnowledgeColor(highRiskNode, true);
       const darkColor = getKnowledgeColor(highRiskNode, false);
@@ -688,7 +692,7 @@ describe('Webview Helpers', () => {
 
     it('returns amber orange for medium concentration', async () => {
       const { getKnowledgeColor } = await import('../webview/src/components/TreemapViewer');
-      const medRiskNode: TreeNode = {
+      const medRiskNode = treeNode({
         name: 'util.ts',
         path: '/src/util.ts',
         type: 'file',
@@ -698,7 +702,7 @@ describe('Webview Helpers', () => {
         primaryAuthor: 'Bob',
         primaryAuthorPercentage: 60,
         knowledgeRisk: 'medium',
-      };
+      });
 
       const lightColor = getKnowledgeColor(medRiskNode, true);
       const darkColor = getKnowledgeColor(medRiskNode, false);
@@ -709,7 +713,7 @@ describe('Webview Helpers', () => {
 
     it('returns emerald green for low risk / healthy shared code', async () => {
       const { getKnowledgeColor } = await import('../webview/src/components/TreemapViewer');
-      const lowRiskNode: TreeNode = {
+      const lowRiskNode = treeNode({
         name: 'shared.ts',
         path: '/src/shared.ts',
         type: 'file',
@@ -719,7 +723,7 @@ describe('Webview Helpers', () => {
         primaryAuthor: 'Charlie',
         primaryAuthorPercentage: 40,
         knowledgeRisk: 'low',
-      };
+      });
 
       const lightColor = getKnowledgeColor(lowRiskNode, true);
       const darkColor = getKnowledgeColor(lowRiskNode, false);
@@ -730,7 +734,7 @@ describe('Webview Helpers', () => {
 
     it('falls back to contributors[0] when primaryAuthor is not directly set', async () => {
       const { getKnowledgeColor } = await import('../webview/src/components/TreemapViewer');
-      const nodeWithContributors: TreeNode = {
+      const nodeWithContributors = treeNode({
         name: 'fallback.ts',
         path: '/src/fallback.ts',
         type: 'file',
@@ -740,7 +744,7 @@ describe('Webview Helpers', () => {
         contributors: [
           { name: 'Dev', commits: 5, linesAdded: 200, linesDeleted: 10, percentage: 100 },
         ],
-      };
+      });
 
       const color = getKnowledgeColor(nodeWithContributors, true);
       // Sole contributor with 5 commits and 200 loc should evaluate to high risk red
@@ -749,7 +753,7 @@ describe('Webview Helpers', () => {
 
     it('returns neutral grey for files without author or contributors', async () => {
       const { getKnowledgeColor } = await import('../webview/src/components/TreemapViewer');
-      const emptyNode: TreeNode = {
+      const emptyNode = treeNode({
         name: 'untracked.md',
         path: '/docs/untracked.md',
         type: 'file',
@@ -757,7 +761,7 @@ describe('Webview Helpers', () => {
         loc: 10,
         commitCount: 0,
         contributors: [],
-      };
+      });
 
       expect(getKnowledgeColor(emptyNode, true)).toBe('rgba(226, 232, 240, 0.85)');
       expect(getKnowledgeColor(emptyNode, false)).toBe('rgba(51, 65, 85, 0.6)');
@@ -765,14 +769,14 @@ describe('Webview Helpers', () => {
 
     it('renders LOC percentage in tooltip when totalLoc is provided', async () => {
       const { renderTooltipHtml } = await import('../webview/src/components/TreemapViewer');
-      const testNode: TreeNode = {
+      const testNode = treeNode({
         name: 'test.ts',
         path: '/src/test.ts',
         type: 'file',
         value: 250,
         loc: 250,
         commitCount: 10,
-      };
+      });
 
       const htmlWithPercent = renderTooltipHtml(testNode, true, 'de', 1000);
       expect(htmlWithPercent).toContain('250');

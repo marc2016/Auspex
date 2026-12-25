@@ -54,6 +54,7 @@ vi.mock('vscode', () => {
 
 import * as vscode from 'vscode';
 import { EditorHealthDecorator } from '../src/editor/EditorHealthDecorator';
+import { treeNode } from './fixtures';
 
 describe('EditorHealthDecorator', () => {
   let decorator: EditorHealthDecorator;
@@ -291,7 +292,7 @@ describe('EditorHealthDecorator', () => {
   });
 
   it('updates editor decorations dynamically when setFileNode is called', () => {
-    const updatedNode: TreeNode = {
+    const updatedNode = treeNode({
       name: 'service.ts',
       path: 'src/service.ts',
       type: 'file',
@@ -310,7 +311,7 @@ describe('EditorHealthDecorator', () => {
           codeHealth: 5.5,
         },
       ],
-    };
+    });
 
     decorator.setFileNode('src/service.ts', updatedNode);
     decorator.updateEditor(mockEditor);

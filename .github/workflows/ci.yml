@@ -30,6 +30,9 @@ jobs:
           shellcheck -S warning scripts/*.sh
           scripts/sync-issue-status.test.sh
 
+      - name: Check Types
+        run: npm run typecheck
+
       - name: Run Unit Tests
         run: npm test
 

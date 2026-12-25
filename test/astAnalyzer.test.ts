@@ -261,7 +261,7 @@ describe('AstStructureAnalyzer', () => {
       expect(parsed.classes.length).toBe(0);
       expect(parsed.methods.length).toBe(0);
       expect(parsed.codeHealth).toBe(5.0);
-      const biomarker = parsed.biomarkers.find((b) => b.type === 'brain_class');
+      const biomarker = parsed.biomarkers?.find((b) => b.type === 'brain_class');
       expect(biomarker).toBeDefined();
       expect(biomarker?.details).toContain('Oversized file');
     });
