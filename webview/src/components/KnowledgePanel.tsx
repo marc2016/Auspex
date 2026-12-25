@@ -21,6 +21,8 @@ interface Props {
   onOpenFile?: (filePath: string, startLine?: number, endLine?: number) => void;
   onSelectNode?: (nodePath: string) => void;
   onClearSelection?: () => void;
+  /** Skip the element header when a surrounding view already shows it. */
+  hideHeader?: boolean;
   onShowInTreemap?: (filePath?: string) => void;
   onSaveAuthorAliases?: (target: 'settings' | 'mailmap', aliases: Record<string, string[]>) => void;
 }
@@ -72,6 +74,7 @@ export const KnowledgePanel: React.FC<Props> = ({
   onOpenFile,
   onSelectNode,
   onClearSelection,
+  hideHeader = false,
   onShowInTreemap,
   onSaveAuthorAliases,
 }) => {
@@ -115,7 +118,7 @@ export const KnowledgePanel: React.FC<Props> = ({
       }}
     >
       {/* 1. Header with single-line node indicator if file mode */}
-      {isFileMode && node && (
+      {isFileMode && node && !hideHeader && (
         <FileHeader
           node={node}
           filePath={targetFilePath}

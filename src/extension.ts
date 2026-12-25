@@ -6,12 +6,8 @@ import { TreeAggregator } from './analyzer/treeAggregator';
 import { AuspexStorage } from './storage/cache';
 import { TreemapPanel } from './panels/TreemapPanel';
 import { HelpPanel } from './panels/HelpPanel';
-import { AuspexOverviewProvider } from './providers/OverviewProvider';
-import { AuspexSidebarProvider } from './providers/SidebarProvider';
-import { AuspexDetailsViewProvider } from './providers/DetailsViewProvider';
-import { AuspexHealthViewProvider } from './providers/HealthViewProvider';
-import { AuspexCouplingViewProvider } from './providers/CouplingViewProvider';
-import { AuspexKnowledgeViewProvider } from './providers/KnowledgeViewProvider';
+import { AuspexWorkspaceViewProvider } from './providers/WorkspaceViewProvider';
+import { AuspexSelectionViewProvider, isSelectionTab } from './providers/SelectionViewProvider';
 import { resolveLanguage, EXT_STRINGS } from './i18n';
 import { openFileInEditor } from './utils/navigation';
 import { AuspexGitContentProvider, AUSPEX_GIT_SCHEME } from './utils/gitDiff';
@@ -35,12 +31,8 @@ import { LiveCallTracker, isLiveModeEnabled, setLiveMode } from './editor/liveCa
 let pipeline: AuspexPipeline;
 let storage: AuspexStorage | null = null;
 let jiraConfigManager: JiraConfigManager;
-let overviewProvider: AuspexOverviewProvider;
-let sidebarProvider: AuspexSidebarProvider;
-let detailsViewProvider: AuspexDetailsViewProvider;
-let healthViewProvider: AuspexHealthViewProvider;
-let couplingViewProvider: AuspexCouplingViewProvider;
-let knowledgeViewProvider: AuspexKnowledgeViewProvider;
+let workspaceViewProvider: AuspexWorkspaceViewProvider;
+let selectionViewProvider: AuspexSelectionViewProvider;
 let callsViewProvider: AuspexCallsViewProvider;
 let statusBarItem: vscode.StatusBarItem;
 let rawSnapshot: AnalysisSnapshot | null = null;
@@ -177,12 +169,8 @@ export async function activate(context: vscode.ExtensionContext) {
       latestSnapshot = scoped;
       callGraphService.setBaseGraph(scoped.callGraph);
 
-      overviewProvider.updateSnapshot(scoped, currentScope);
-      sidebarProvider.updateSnapshot(scoped);
-      detailsViewProvider.updateSnapshot(scoped);
-      healthViewProvider.updateSnapshot(scoped);
-      couplingViewProvider.updateSnapshot(scoped);
-      knowledgeViewProvider.updateSnapshot(scoped);
+      workspaceViewProvider.updateSnapshot(scoped, currentScope);
+      selectionViewProvider.updateSnapshot(scoped);
       callsViewProvider.updateSnapshot(scoped);
       if (TreemapPanel.currentPanel) {
         TreemapPanel.currentPanel.sendSnapshot(scoped);
@@ -204,7 +192,8 @@ export async function activate(context: vscode.ExtensionContext) {
   };
 
   // 2. Setup Sidebar Providers
-  overviewProvider = new AuspexOverviewProvider(
+  workspaceViewProvider = new AuspexWorkspaceViewProvider(
+    workspacePath,
     () => openTreemap(context, workspacePath),
     () => runScan(context, workspacePath, true),
     () => openHelp(context, workspacePath),
@@ -215,72 +204,22 @@ export async function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
-      AuspexOverviewProvider.viewType,
-      overviewProvider
+      AuspexWorkspaceViewProvider.viewType,
+      workspaceViewProvider
     )
   );
 
-  sidebarProvider = new AuspexSidebarProvider(
-    workspacePath,
-    () => openTreemap(context, workspacePath),
-    () => runScan(context, workspacePath, true),
-    () => openHelp(context, workspacePath),
-    () => setSelectedNodeAcrossProviders?.(null, false)
-  );
+  selectionViewProvider = new AuspexSelectionViewProvider(context.extensionUri, workspacePath, {
+    onSelectNode: (node) => setSelectedNodeAcrossProviders?.(node, false),
+    onClearSelection: () => setSelectedNodeAcrossProviders?.(null, false),
+    onOpenTreemap: () => openTreemap(context, workspacePath),
+    onRescanRequested: () => runScan(context, workspacePath, true),
+  });
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
-      AuspexSidebarProvider.viewType,
-      sidebarProvider
-    )
-  );
-
-  detailsViewProvider = new AuspexDetailsViewProvider(
-    context.extensionUri,
-    workspacePath
-  );
-
-  context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(
-      AuspexDetailsViewProvider.viewType,
-      detailsViewProvider
-    )
-  );
-
-  healthViewProvider = new AuspexHealthViewProvider(
-    context.extensionUri,
-    workspacePath
-  );
-
-  context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(
-      AuspexHealthViewProvider.viewType,
-      healthViewProvider
-    )
-  );
-
-  couplingViewProvider = new AuspexCouplingViewProvider(
-    context.extensionUri,
-    workspacePath
-  );
-
-  context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(
-      AuspexCouplingViewProvider.viewType,
-      couplingViewProvider
-    )
-  );
-
-  knowledgeViewProvider = new AuspexKnowledgeViewProvider(
-    context.extensionUri,
-    workspacePath,
-    () => runScan(context, workspacePath, true)
-  );
-
-  context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(
-      AuspexKnowledgeViewProvider.viewType,
-      knowledgeViewProvider
+      AuspexSelectionViewProvider.viewType,
+      selectionViewProvider
     )
   );
 
@@ -413,8 +352,9 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('auspex.focusDetailsView', () => {
-      vscode.commands.executeCommand('auspex.detailsView.focus');
+    vscode.commands.registerCommand('auspex.focusDetailsView', async (tab?: unknown) => {
+      await vscode.commands.executeCommand('auspex.selectionView.focus');
+      selectionViewProvider.revealTab(isSelectionTab(tab) ? tab : undefined);
     })
   );
 
@@ -433,12 +373,7 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.commands.registerCommand('auspex.openSelectedFile', async () => {
       const node =
-        latestSelectedNode ||
-        detailsViewProvider.selectedNode ||
-        healthViewProvider.selectedNode ||
-        couplingViewProvider.selectedNode ||
-        knowledgeViewProvider.selectedNode ||
-        sidebarProvider.selectedNode;
+        latestSelectedNode || selectionViewProvider.selectedNode;
       if (!node) return;
       const targetFilePath = (node.path || '').split('#')[0].replace(/^\//, '');
       if (targetFilePath) {
@@ -570,11 +505,8 @@ export async function activate(context: vscode.ExtensionContext) {
   setSelectedNodeAcrossProviders = (node: TreeNode | null, reveal = true, source: SelectionSource = 'explicit') => {
     latestSelectedNode = node;
     vscode.commands.executeCommand('setContext', 'auspex.hasSelectedFile', !!node);
-    sidebarProvider.setSelectedNode(node);
-    detailsViewProvider.setSelectedNode(node, reveal);
-    healthViewProvider.setSelectedNode(node, reveal);
-    couplingViewProvider.setSelectedNode(node, reveal);
-    knowledgeViewProvider.setSelectedNode(node, reveal);
+    workspaceViewProvider.setSelectedNode(node);
+    selectionViewProvider.setSelectedNode(node, reveal);
     callsViewProvider.applySelection(node, source);
   };
 

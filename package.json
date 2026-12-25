@@ -131,28 +131,28 @@
       "view/title": [
         {
           "command": "auspex.openTreemap",
-          "when": "view == auspex.overviewView || view == auspex.sidebarView",
+          "when": "view == auspex.workspaceView",
           "group": "navigation@1"
         },
         {
           "command": "auspex.rescan",
-          "when": "view == auspex.overviewView || view == auspex.sidebarView",
+          "when": "view == auspex.workspaceView",
           "group": "navigation@2"
         },
         {
           "command": "auspex.openHelp",
-          "when": "view == auspex.overviewView || view == auspex.sidebarView",
+          "when": "view == auspex.workspaceView",
           "group": "navigation@3"
         },
         {
           "command": "auspex.openSelectedFile",
-          "when": "view == auspex.detailsView || view == auspex.healthView || view == auspex.couplingView || view == auspex.knowledgeView || (view == auspex.sidebarView && auspex.hasSelectedFile)",
+          "when": "view == auspex.selectionView && auspex.hasSelectedFile",
           "group": "navigation@1"
         },
         {
           "command": "auspex.toggleEditorHealth",
-          "when": "view == auspex.detailsView || view == auspex.healthView || view == auspex.overviewView",
-          "group": "navigation@4"
+          "when": "view == auspex.selectionView",
+          "group": "navigation@2"
         },
         {
           "command": "auspex.liveCallsOn",
@@ -207,33 +207,13 @@
       "auspex-sidebar": [
         {
           "type": "webview",
-          "id": "auspex.overviewView",
-          "name": "%views.overviewView%"
+          "id": "auspex.workspaceView",
+          "name": "%views.workspaceView%"
         },
         {
           "type": "webview",
-          "id": "auspex.sidebarView",
-          "name": "%views.sidebarView%"
-        },
-        {
-          "type": "webview",
-          "id": "auspex.detailsView",
-          "name": "%views.detailsView%"
-        },
-        {
-          "type": "webview",
-          "id": "auspex.healthView",
-          "name": "%views.healthView%"
-        },
-        {
-          "type": "webview",
-          "id": "auspex.couplingView",
-          "name": "%views.couplingView%"
-        },
-        {
-          "type": "webview",
-          "id": "auspex.knowledgeView",
-          "name": "%views.knowledgeView%"
+          "id": "auspex.selectionView",
+          "name": "%views.selectionView%"
         },
         {
           "type": "webview",

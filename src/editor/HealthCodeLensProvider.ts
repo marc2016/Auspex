@@ -96,6 +96,7 @@ export class HealthCodeLensProvider implements vscode.CodeLensProvider, vscode.D
         new vscode.CodeLens(range, {
           title,
           command: 'auspex.focusDetailsView',
+          arguments: ['health'],
           tooltip: 'Auspex Details öffnen',
         })
       );
