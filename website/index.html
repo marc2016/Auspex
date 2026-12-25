@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auspex: find the hotspots in your code</title>
+<meta name="description" content="Auspex is a free VS Code extension that combines Git history with code structure and shows which files are complex and keep changing.">
+<meta name="theme-color" content="#b5def0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Auspex: find the hotspots in your code">
+<meta property="og:description" content="A free VS Code extension that shows which files are complex and keep changing.">
+<meta property="og:url" content="https://marc2016.github.io/Auspex/">
+<meta property="og:image" content="https://marc2016.github.io/Auspex/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://marc2016.github.io/Auspex/">
+<link rel="icon" href="auspex-icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <a class="brand" href="./"><img src="auspex-icon.svg" alt="" width="26" height="26">Auspex</a>
+  <nav aria-label="Main">
+    <a href="#views">Views</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/marc2016/Auspex">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="title">
+  <div class="pitch">
+    <h1 id="title">Find the code that is complex and keeps changing</h1>
+    <p>Auspex is a free VS Code extension. It reads your Git history and your code structure, then shows both on one map.</p>
+    <p class="actions">
+      <a class="button" href="https://marketplace.visualstudio.com/items?itemName=marc2016.auspex">Get it on the Marketplace</a>
+      <a href="#install">How to install</a>
+    </p>
+  </div>
+  <div class="demo">
+    <div class="bar">
+      <fieldset id="modes">
+        <legend>Color by</legend>
+        <label><input type="radio" name="mode" value="health"><span>Complexity</span></label>
+        <label><input type="radio" name="mode" value="churn"><span>Changes</span></label>
+        <label><input type="radio" name="mode" value="hot" checked><span>Both</span></label>
+      </fieldset>
+      <p class="scale"><span>calm</span><i></i><span>critical</span></p>
+    </div>
+    <div id="map" role="img" aria-label="Treemap of the 56 largest TypeScript files in Auspex. The file extension.ts stands out as the biggest hotspot."></div>
+    <p id="readout" aria-live="polite">This is Auspex’s own code. A bigger box has more lines.</p>
+  </div>
+</section>
+
+<section class="band three" aria-labelledby="why">
+  <h2 id="why">Three large files, one real problem</h2>
+  <p class="lead">These files in Auspex are about the same size. Counting lines or complexity alone would not tell you where to start.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Comparison of three files">
+  <table>
+    <thead><tr><th scope="col">File</th><th scope="col">Lines</th><th scope="col">Code Health</th><th scope="col">Commits</th><th scope="col">What it means</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">webview/…/i18n.ts</th><td>728</td><td>7.9</td><td class="hot">11</td><td>Changes often, but is easy to change</td></tr>
+      <tr><th scope="row">scopeFilter.ts</th><td>821</td><td class="hot">1.0</td><td>3</td><td>Hard to change, but rarely touched</td></tr>
+      <tr class="worst"><th scope="row">extension.ts</th><td>816</td><td class="hot">1.0</td><td class="hot">14</td><td>Hard to change and changed all the time: start here</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Code Health runs from 1 (poor) to 10 (good). Measured with Auspex 2.0.0 on its own repository.</p>
+</section>
+
+<section class="band views" id="views" aria-labelledby="views-title">
+  <h2 id="views-title">See your repository from every side</h2>
+
+  <figure class="wide">
+    <img src="img/treemap.webp" width="2560" height="1520" alt="The Auspex treemap: files as boxes sized by lines of code and colored red, amber or green by Code Health.">
+    <figcaption><h3>Hotspot treemap</h3><p>Zoom from folders down to single functions. Set size and color by lines, commits, bug fixes, growth or age, and limit the time from one week to two years. Select a box to see its details and jump to the code.</p></figcaption>
+  </figure>
+
+  <div class="pair">
+    <figure>
+      <img loading="lazy" src="img/code-health.webp" width="880" height="1400" alt="Health tab for TreemapViewer.tsx: 1.1 of 10, with findings such as Nested Complexity and Brain Method and their line numbers.">
+      <figcaption><h3>Code Health</h3><p>Every file gets a score and the reasons for it: functions that do too much, deep nesting, complex conditions. Each finding names its lines.</p></figcaption>
+    </figure>
+    <figure>
+      <img loading="lazy" src="img/coupling-panel.webp" width="880" height="1400" alt="Coupling tab for TreemapViewer.tsx: files that were often changed in the same commits, with percentages.">
+      <figcaption><h3>Hidden coupling</h3><p>Some files always change together even though nothing in the code connects them. Auspex finds these pairs in your commits and shows them as a list or a graph.</p></figcaption>
+    </figure>
+  </div>
+
+  <figure class="wide">
+    <img loading="lazy" src="img/call-diagram.webp" width="2400" height="1440" alt="Call diagram: functions as boxes inside frames for classes and files, connected by arrows for their calls.">
+    <figcaption><h3>Call diagram</h3><p>Follow who calls what in JavaScript and TypeScript. Focus on one function, or step back to classes and files to find dependency cycles. In live mode the view follows your cursor.</p></figcaption>
+  </figure>
+
+  <figure class="wide">
+    <img loading="lazy" src="img/system-map.webp" width="2560" height="1520" alt="System map: folders as nested circles, with functions colored by Code Health inside.">
+    <figcaption><h3>System map</h3><p>Folders and modules as nested circles. One look shows which part of the system is in poor health.</p></figcaption>
+  </figure>
+
+  <dl class="more">
+    <div><dt>Knowledge map</dt><dd>See who knows which files, how many people the project depends on, and which files only one person has worked on.</dd></div>
+    <div><dt>Jira, if you want it</dt><dd>Tickets named in commit messages show which commits fixed a bug. Off by default.</dd></div>
+    <div><dt>References from XML files</dt><dd>Handlers named in your own XML formats count as callers, too.</dd></div>
+    <div><dt>English and German</dt><dd>The interface follows your VS Code language.</dd></div>
+  </dl>
+</section>
+
+<section class="band privacy" id="privacy" aria-labelledby="privacy-title">
+  <h2 id="privacy-title">Your code stays on your machine</h2>
+  <div>
+    <p>The whole analysis runs locally. Auspex collects no telemetry and sends no code, metrics or names anywhere.</p>
+    <p>Only the optional Jira connection uses the network. It reads tickets, never changes them, and keeps your token in the keychain of your operating system.</p>
+  </div>
+</section>
+
+<section class="band install" id="install" aria-labelledby="install-title">
+  <div>
+    <h2 id="install-title">Install Auspex</h2>
+    <p>You need VS Code 1.90 or newer and a project in Git.</p>
+    <p class="actions"><a class="button" href="https://marketplace.visualstudio.com/items?itemName=marc2016.auspex">Get it on the Marketplace</a></p>
+  </div>
+  <ol>
+    <li>In VS Code, open the Extensions view and search for <strong>Auspex</strong>.</li>
+    <li>Click <strong>Install</strong>.</li>
+    <li>Open your project, click the Auspex icon in the Activity Bar and run <strong>Auspex: Open Hotspot Treemap</strong>.</li>
+  </ol>
+  <p class="offline">No access to the Marketplace? Download the <code>.vsix</code> file from the <a href="https://github.com/marc2016/Auspex/releases/latest">latest release</a> and choose <strong>Install from VSIX…</strong> in the <code>…</code> menu of the Extensions view.</p>
+</section>
+</main>
+
+<footer>
+  <p>In ancient Rome, an auspex read signs in the flight of birds. This one reads your commits.</p>
+  <nav aria-label="Project">
+    <a href="https://github.com/marc2016/Auspex#readme">Documentation</a>
+    <a href="https://github.com/marc2016/Auspex/blob/main/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/marc2016/Auspex/issues">Report a problem</a>
+    <a href="https://github.com/marc2016/Auspex/blob/main/LICENSE">MIT License</a>
+  </nav>
+</footer>
+
+<script src="data.js"></script>
+<script src="treemap.js"></script>
+</body>
+</html>
