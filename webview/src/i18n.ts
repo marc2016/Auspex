@@ -315,6 +315,7 @@ export const WEBVIEW_STRINGS = {
       codeHealth: 'Code Health:',
       maxCoupling: 'Max. Kopplung:',
       partnerSingle: 'Partner',
+      partnerPlural: 'Partner',
       primaryAuthor: 'Hauptentwickler:',
       monopolyRisk: 'Monopolrisiko:',
       highRisk: 'Hohes Risiko (≥ 75%)',
