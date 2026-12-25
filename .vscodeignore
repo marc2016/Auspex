@@ -1,15 +1,11 @@
-.vscode/**
-.github/**
-src/**
-webview/**
-test/**
-.git/**
-.gitignore
-tsconfig.json
-vite.config.ts
-vitest.config.ts
-AGENTS.md
-CLAUDE.md
-scripts/**
-node_modules/**
-*.vsix
+# Leave everything out except the files listed below. Add a file here if the
+# extension needs it at runtime and it is not in dist/ or assets/.
+**
+!dist/**
+!assets/**
+!package.json
+!package.nls.json
+!package.nls.*.json
+!README.md
+!CHANGELOG.md
+!LICENSE
