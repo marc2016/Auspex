@@ -35,6 +35,7 @@ vi.mock('../src/utils/navigation', () => ({
 import * as vscode from 'vscode';
 import { TreemapPanel } from '../src/panels/TreemapPanel';
 import { openFileInEditor } from '../src/utils/navigation';
+import { makeSnapshot } from './fixtures';
 
 describe('TreemapPanel', () => {
   let mockPanel: any;
@@ -43,14 +44,13 @@ describe('TreemapPanel', () => {
   const extensionUri = { fsPath: '/ext/root' } as any;
   const workspacePath = '/workspace';
 
-  const mockSnapshot: AnalysisSnapshot = {
-    timestamp: 12345678,
+  const mockSnapshot = makeSnapshot({
     workspacePath,
     totalFiles: 10,
     totalLoc: 500,
     hotspots: [],
-    tree: { name: 'root', path: '', type: 'directory', value: 500, children: [] },
-  };
+    tree: { name: 'root', path: '', type: 'folder', value: 500, children: [] },
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();

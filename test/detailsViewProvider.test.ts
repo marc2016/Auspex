@@ -37,6 +37,7 @@ import * as vscode from 'vscode';
 import { AuspexDetailsViewProvider } from '../src/providers/DetailsViewProvider';
 import { openFileInEditor } from '../src/utils/navigation';
 import { openCommitDiffInEditor } from '../src/utils/gitDiff';
+import { treeNode } from './fixtures';
 
 describe('AuspexDetailsViewProvider', () => {
   let extensionUri: any;
@@ -45,7 +46,7 @@ describe('AuspexDetailsViewProvider', () => {
   let mockWebviewView: any;
   let messageHandler: ((msg: any) => Promise<void>) | null;
 
-  const mockNode: TreeNode = {
+  const mockNode = treeNode({
     name: 'UserService.ts',
     path: 'src/services/UserService.ts',
     type: 'file',
@@ -63,7 +64,7 @@ describe('AuspexDetailsViewProvider', () => {
         isFix: true,
       },
     ],
-  };
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();

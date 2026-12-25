@@ -518,7 +518,7 @@ export const TreemapViewer: React.FC<Props> = ({
     };
 
     const cell = g
-      .selectAll('g')
+      .selectAll<SVGGElement, unknown>('g')
       .data(leaves)
       .join('g')
       .attr('transform', (d: any) => `translate(${d.x0},${d.y0})`)

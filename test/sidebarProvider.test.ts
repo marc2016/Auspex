@@ -31,6 +31,7 @@ vi.mock('../src/utils/navigation', () => ({
 import * as vscode from 'vscode';
 import { AuspexSidebarProvider } from '../src/providers/SidebarProvider';
 import { openFileInEditor } from '../src/utils/navigation';
+import { makeSnapshot } from './fixtures';
 
 describe('AuspexSidebarProvider', () => {
   let workspacePath: string;
@@ -83,8 +84,7 @@ describe('AuspexSidebarProvider', () => {
   it('renders hotspots list when updated with a snapshot', () => {
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
 
-    const snapshot: AnalysisSnapshot = {
-      timestamp: Date.now(),
+    const snapshot = makeSnapshot({
       workspacePath: '/test/workspace',
       totalFiles: 42,
       totalLoc: 15420,
@@ -93,20 +93,20 @@ describe('AuspexSidebarProvider', () => {
           filePath: 'src/core.ts',
           name: 'core.ts',
           loc: 1200,
-          complexity: 85,
           churnScore: 0.95,
           commitCount: 25,
-          hotspotScore: 1140,
+          fixCount: 0,
+          defectRatio: 0,
         },
       ],
       tree: {
         name: 'root',
         path: '',
-        type: 'directory',
+        type: 'folder',
         value: 15420,
         children: [],
       },
-    };
+    });
 
     provider.updateSnapshot(snapshot);
 
@@ -165,20 +165,19 @@ describe('AuspexSidebarProvider', () => {
       filePath: `src/file${i}.ts`,
       name: `file${i}.ts`,
       loc: 100 * (i + 1),
-      complexity: 10 * (i + 1),
       churnScore: 0.5,
       commitCount: i + 1,
-      hotspotScore: 50 * (i + 1),
+      fixCount: 0,
+      defectRatio: 0,
     }));
 
-    provider.updateSnapshot({
-      timestamp: Date.now(),
+    provider.updateSnapshot(makeSnapshot({
       workspacePath: '/test/workspace',
       totalFiles: 8,
       totalLoc: 3600,
       hotspots,
-      tree: { name: 'root', path: '', type: 'directory', value: 3600, children: [] },
-    });
+      tree: { name: 'root', path: '', type: 'folder', value: 3600, children: [] },
+    }));
 
     expect(mockWebviewView.webview.html).toContain('Hotspots (8)');
     for (let i = 0; i < 8; i++) {

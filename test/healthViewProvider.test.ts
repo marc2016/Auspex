@@ -35,6 +35,7 @@ vi.mock('../src/utils/gitDiff', () => ({
 
 import { AuspexHealthViewProvider } from '../src/providers/HealthViewProvider';
 import { openFileInEditor } from '../src/utils/navigation';
+import { makeSnapshot, treeNode } from './fixtures';
 
 describe('AuspexHealthViewProvider', () => {
   let extensionUri: any;
@@ -43,7 +44,7 @@ describe('AuspexHealthViewProvider', () => {
   let mockWebviewView: any;
   let messageHandler: ((msg: any) => Promise<void>) | null;
 
-  const mockNode: TreeNode = {
+  const mockNode = treeNode({
     name: 'ComplexityManager.ts',
     path: 'src/managers/ComplexityManager.ts',
     type: 'file',
@@ -60,7 +61,7 @@ describe('AuspexHealthViewProvider', () => {
         details: 'Brain method with high cyclomatic complexity and nesting',
       },
     ],
-  };
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -140,14 +141,13 @@ describe('AuspexHealthViewProvider', () => {
   it('updates snapshot and sends message to webview', () => {
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
 
-    const snapshot: AnalysisSnapshot = {
-      timestamp: Date.now(),
+    const snapshot = makeSnapshot({
       durationMs: 100,
       totalFiles: 1,
       totalLoc: 200,
       tree: mockNode,
       hotspots: [],
-    };
+    });
 
     provider.updateSnapshot(snapshot);
 

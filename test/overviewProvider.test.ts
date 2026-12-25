@@ -20,6 +20,7 @@ vi.mock('vscode', () => {
 
 import * as vscode from 'vscode';
 import { AuspexOverviewProvider } from '../src/providers/OverviewProvider';
+import { makeSnapshot } from './fixtures';
 
 describe('AuspexOverviewProvider', () => {
   let onOpenTreemap: ReturnType<typeof vi.fn>;
@@ -143,7 +144,7 @@ describe('AuspexOverviewProvider', () => {
 
   it('renders scope selection controls when snapshot is present', () => {
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
-    const snapshot: AnalysisSnapshot = {
+    const snapshot = makeSnapshot({
       id: 'test-snap',
       scannedAt: '2026-09-11',
       durationMs: 120,
@@ -164,7 +165,7 @@ describe('AuspexOverviewProvider', () => {
         codeHealth: 9.5,
         children: [],
       },
-    };
+    });
 
     provider.updateSnapshot(snapshot);
 
@@ -195,7 +196,7 @@ describe('AuspexOverviewProvider', () => {
 
   it('renders empty worktree state when in worktree mode with 0 files', () => {
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
-    const snapshot: AnalysisSnapshot = {
+    const snapshot = makeSnapshot({
       id: 'test-snap',
       scannedAt: '2026-09-11',
       durationMs: 120,
@@ -216,7 +217,7 @@ describe('AuspexOverviewProvider', () => {
         codeHealth: 10.0,
         children: [],
       },
-    };
+    });
 
     provider.setScope({ mode: 'worktree' });
     provider.updateSnapshot(snapshot);

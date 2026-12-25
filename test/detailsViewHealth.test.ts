@@ -3,9 +3,10 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TreemapDetailsPanel } from '../webview/src/components/TreemapDetailsPanel';
 import type { TreeNode } from '../src/analyzer/types';
+import { treeNode } from './fixtures';
 
 describe('TreemapDetailsPanel - Details View Health Display', () => {
-  const mockFileWithHealth: TreeNode = {
+  const mockFileWithHealth = treeNode({
     name: 'orderService.ts',
     path: 'src/services/orderService.ts',
     type: 'file',
@@ -33,9 +34,9 @@ describe('TreemapDetailsPanel - Details View Health Display', () => {
         details: 'Nesting depth of 5',
       },
     ],
-  };
+  });
 
-  const mockFileClean: TreeNode = {
+  const mockFileClean = treeNode({
     name: 'utils.ts',
     path: 'src/utils.ts',
     type: 'file',
@@ -45,7 +46,7 @@ describe('TreemapDetailsPanel - Details View Health Display', () => {
     churnScore: 0.1,
     fixCount: 0,
     biomarkers: [],
-  };
+  });
 
   it('renders Code Health KPI card in details mode with correct score and German label', () => {
     const html = renderToStaticMarkup(

@@ -5,11 +5,12 @@ import {
   shouldShowFolderLabel,
   truncateLabel,
 } from '../webview/src/utils/systemMapUtils';
+import { treeNode } from './fixtures';
 
 describe('System Map Utilities', () => {
   describe('compactTree', () => {
     it('compacts single-child folder chains into a chained folder node', () => {
-      const tree: TreeNode = {
+      const tree = treeNode({
         name: 'root',
         path: '/',
         type: 'folder',
@@ -70,7 +71,7 @@ describe('System Map Utilities', () => {
             ],
           },
         ],
-      };
+      });
 
       const compacted = compactTree(tree);
 
@@ -94,7 +95,7 @@ describe('System Map Utilities', () => {
     });
 
     it('does not compact folders that have multiple children or contain files alongside a subfolder', () => {
-      const tree: TreeNode = {
+      const tree = treeNode({
         name: 'root',
         path: '/',
         type: 'folder',
@@ -144,7 +145,7 @@ describe('System Map Utilities', () => {
             ],
           },
         ],
-      };
+      });
 
       const compacted = compactTree(tree);
       const srcFolder = compacted.children![0];
