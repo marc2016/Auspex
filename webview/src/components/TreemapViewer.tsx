@@ -751,11 +751,11 @@ export const TreemapViewer: React.FC<Props> = ({
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#f59e0b' }} />
-              <span>{t.codeHealth.problematic} (6-8)</span>
+              <span>{t.codeHealth.problematic} (6-8.9)</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#10b981' }} />
-              <span>{t.codeHealth.healthy} (&gt;8)</span>
+              <span>{t.codeHealth.healthy} (9-10)</span>
             </div>
           </>
         ) : colorMetric === 'churn' ? (

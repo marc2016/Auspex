@@ -29,15 +29,15 @@ describe('Treemap texts', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ['de', ['Ungesund', 'Problematisch', 'Gesund']],
-    ['en', ['Unhealthy', 'Problematic', 'Healthy']],
-  ] as const)('names every Code Health range in the legend (%s)', (language, names) => {
+    ['de', ['Ungesund (&lt;6)', 'Problematisch (6-8.9)', 'Gesund (9-10)']],
+    ['en', ['Unhealthy (&lt;6)', 'Problematic (6-8.9)', 'Healthy (9-10)']],
+  ] as const)('names every Code Health range in the legend as it is colored (%s)', (language, names) => {
     // The treemap reads the VS Code theme from the body classes.
     vi.stubGlobal('document', { body: { classList: { contains: () => false } } });
     const html = renderToStaticMarkup(
       createElement(TreemapViewer, { tree: file(), colorMetric: 'health', language })
     );
-    for (const name of names) expect(html).toContain(`<span>${name} (`);
+    for (const name of names) expect(html).toContain(`<span>${name}</span>`);
   });
 
   it.each([
