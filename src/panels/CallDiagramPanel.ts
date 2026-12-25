@@ -54,6 +54,7 @@ export class CallDiagramPanel {
         ],
       }
     );
+    panel.iconPath = vscode.Uri.joinPath(extensionUri, 'assets', 'icon.svg');
     const instance = new CallDiagramPanel(panel, extensionUri, workspacePath, scope, snapshot, callbacks, focus);
     CallDiagramPanel.instances.add(instance);
     return instance;

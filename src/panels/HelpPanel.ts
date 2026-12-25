@@ -10,7 +10,7 @@ export class HelpPanel {
   private _disposables: vscode.Disposable[] = [];
 
   public static createOrShow(
-    _extensionUri: vscode.Uri,
+    extensionUri: vscode.Uri,
     onOpenTreemap?: () => void
   ): HelpPanel {
     const column = vscode.window.activeTextEditor
@@ -35,12 +35,16 @@ export class HelpPanel {
       }
     );
 
-    HelpPanel.currentPanel = new HelpPanel(panel, onOpenTreemap);
+    const logoUri = vscode.Uri.joinPath(extensionUri, 'assets', 'icon.svg');
+    panel.iconPath = logoUri;
+
+    HelpPanel.currentPanel = new HelpPanel(panel, logoUri, onOpenTreemap);
     return HelpPanel.currentPanel;
   }
 
   private constructor(
     panel: vscode.WebviewPanel,
+    private readonly _logoUri: vscode.Uri,
     onOpenTreemap?: () => void
   ) {
     this._panel = panel;
@@ -221,7 +225,7 @@ export class HelpPanel {
 </head>
 <body>
   <h1>
-    <svg viewBox="0 0 24 24" width="28" height="28" style="fill: var(--vscode-textLink-foreground); vertical-align: middle;"><path d="M12 2A10 10 0 0 0 2 12A10 10 0 0 0 12 22A10 10 0 0 0 22 12A10 10 0 0 0 12 22A10 10 0 0 0 22 12A10 10 0 0 0 12 2M12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20M12 6A4 4 0 0 0 8 10H10A2 2 0 0 1 12 8A2 2 0 0 1 14 10C14 12 11 11.75 11 15H13C13 12.75 16 12.5 16 10A4 4 0 0 0 12 6Z"/></svg>
+    <img src="${this._panel.webview.asWebviewUri(this._logoUri)}" alt="" width="32" height="32">
     <span>${isDe ? 'Auspex: Dokumentation & Erklärung' : 'Auspex: Guide & Documentation'}</span>
   </h1>
 
@@ -233,7 +237,7 @@ export class HelpPanel {
         : 'Auspex is a visual code-forensics and hotspot analysis tool directly inside VS Code. It combines static code metrics (lines of code, classes, methods) with dynamic Git activity data (churn, commit frequency, bug fix rate) to highlight architectural risk areas at a glance.'}
     </p>
     <button class="hero-btn" onclick="postMsg('openTreemap')">
-      <svg viewBox="0 0 24 24" width="16" height="16" style="fill: currentColor;"><path d="M21.9,8.9L20.2,9.9L16.2,3L17.9,2L21.9,8.9M9.8,7.9L12.8,13.1L18.9,9.6L15.9,4.4L9.8,7.9M11.4,12.7L9.4,9.2L5.1,11.7L7.1,15.2L11.4,12.7M2.1,14.6L3.1,16.3L5.7,14.8L4.7,13.1L2.1,14.6M12.1,14L11.8,13.6L7.5,16.1L7.8,16.5C8,16.8 8.3,17.1 8.6,17.3L7,22H9L10.4,17.7H10.5L12,22H14L12.1,16.4C12.6,15.7 12.6,14.8 12.1,14Z"/></svg>
+      <svg viewBox="0 0 24 24" width="16" height="16" style="fill: currentColor;"><path d="M9 17H7V10H9V17M13 17H11V7H13V17M17 17H15V13H17V17M19 19H5V5H19V19.1M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3Z"/></svg>
       <span>${isDe ? 'Treemap jetzt öffnen' : 'Open Treemap Now'}</span>
     </button>
   </div>

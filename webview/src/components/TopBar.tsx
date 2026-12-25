@@ -2,8 +2,8 @@ import React from 'react';
 import type { TreemapViewMode, SizeMetric, ColorMetric } from './TreemapViewer';
 import type { TimeframeOption } from '../utils/timeframeFilter';
 import { Icon } from './Icon';
+import { Logo } from './Logo';
 import {
-  mdiTelescope,
   mdiRefresh,
   mdiFileOutline,
   mdiCubeOutline,
@@ -77,7 +77,7 @@ export const TopBar: React.FC<Props> = ({
     <div className="topbar-container">
       <div className="topbar-left">
         <div className="topbar-brand">
-          <Icon path={mdiTelescope} size={0.9} color="var(--accent-color)" />
+          <Logo size={20} />
           <span className="topbar-title">Auspex</span>
           <span className="topbar-stats">
             ({totalFiles} {t.files} · {totalLoc.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')} LOC)

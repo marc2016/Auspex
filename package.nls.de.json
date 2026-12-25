@@ -20,5 +20,6 @@
   "command.liveCallsOff": "Live-Modus ausschalten",
   "command.pinCalls": "Aufrufe-Ansicht anpinnen",
   "command.unpinCalls": "Aufrufe-Ansicht lösen",
+  "icons.logo": "Auspex-Logo",
   "config.calls.liveMode": "Live-Modus: Die Aufrufe-Ansicht und Aufrufdiagramm-Tabs folgen der Funktion an der Textmarke."
 }

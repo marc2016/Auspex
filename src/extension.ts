@@ -800,10 +800,10 @@ function updateStatusBar() {
         : latestSnapshot.scope?.mode === 'timeframe'
         ? ' [Zeit]'
         : '';
-    statusBarItem.text = `$(graph) Auspex${scopeTag}: ${latestSnapshot.totalLoc.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US')} LOC ($(flame) ${hotspotCount})`;
+    statusBarItem.text = `$(auspex-logo) Auspex${scopeTag}: ${latestSnapshot.totalLoc.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US')} LOC ($(flame) ${hotspotCount})`;
     statusBarItem.tooltip = t.statusBarTooltip(latestSnapshot.totalFiles);
   } else {
-    statusBarItem.text = '$(graph) Auspex';
+    statusBarItem.text = '$(auspex-logo) Auspex';
     statusBarItem.tooltip = t.statusBarDefault;
   }
 }

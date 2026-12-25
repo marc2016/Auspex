@@ -112,6 +112,8 @@ li::marker { font-weight: 750; }
 
 footer { background: var(--sky); padding-block: 28px; }
 footer p { margin: 0; max-width: 46ch; }
+footer .motto { display: flex; align-items: center; gap: 14px; max-width: 52ch; }
+footer .motto img { flex: none; }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); }

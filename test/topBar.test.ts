@@ -47,4 +47,8 @@ describe('TopBar', () => {
       }
     });
   }
+
+  it('shows the logo next to the name', () => {
+    expect(render('en', 'treemap')).toMatch(/class="auspex-logo"[^>]*><svg[^]*<\/svg>\s*<\/span><span class="topbar-title">Auspex/);
+  });
 });

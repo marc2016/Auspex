@@ -194,6 +194,15 @@
         }
       ]
     },
+    "icons": {
+      "auspex-logo": {
+        "description": "%icons.logo%",
+        "default": {
+          "fontPath": "./assets/auspex-icons.woff",
+          "fontCharacter": "\\E001"
+        }
+      }
+    },
     "viewsContainers": {
       "activitybar": [
         {
