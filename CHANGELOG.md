@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [2.0.1] - 2026-12-25
+
 ### Changed
 - **New logo**: an A with a bird of prey as its crossbar replaces the four tiles, in the Marketplace, the activity bar and on the website. The treemap toolbar, the guide, the editor tabs of Auspex and the status bar show it as well.
 
