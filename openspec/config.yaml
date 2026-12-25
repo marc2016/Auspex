@@ -30,3 +30,7 @@ schema: spec-driven
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+
+rules:
+  proposal:
+    - 'Name the GitHub issue this change belongs to as "Issue: #<n>" within the first ten lines, several as "Issue: #<n>, #<m>". CI checks it. If there is none yet, create it first as AGENTS.md describes.'

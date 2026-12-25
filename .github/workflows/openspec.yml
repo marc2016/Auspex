@@ -1,0 +1,43 @@
+name: OpenSpec
+
+# Checks that every OpenSpec change names its GitHub issue, and that a pull request
+# closes the issues of the changes it archives (see AGENTS.md, "Issues and OpenSpec").
+# Separate from CI so that editing a pull request description re-runs only this.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: openspec-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  issues:
+    name: Changes name their issues
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check active changes
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check-openspec-issues.sh
+      - name: Check changes and the pull request description
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          scripts/check-openspec-issues.sh --base "$BASE_SHA" --body-file "$RUNNER_TEMP/pr-body.md"

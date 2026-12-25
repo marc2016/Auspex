@@ -25,6 +25,11 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Check Issue Scripts
+        run: |
+          shellcheck -S warning scripts/*.sh
+          scripts/sync-issue-status.test.sh
+
       - name: Run Unit Tests
         run: npm test
 
