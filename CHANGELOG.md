@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [2.0.0] - 2026-12-25
+
 ### Changed
 - **Sidebar restructured into three views (breaking)**:
   - The seven sidebar views are replaced by **Workspace**, **Selection** and **Calls**. The view ids `auspex.overviewView`, `auspex.sidebarView`, `auspex.detailsView`, `auspex.healthView`, `auspex.couplingView` and `auspex.knowledgeView` are gone; a layout arranged for them is not carried over.
