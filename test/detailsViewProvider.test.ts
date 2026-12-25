@@ -106,6 +106,14 @@ describe('AuspexDetailsViewProvider', () => {
     expect(mockWebviewView.show).toHaveBeenCalledWith(true);
   });
 
+  it('states the selection in the view description', async () => {
+    provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
+    provider.setSelectedNode({ ...mockNode, codeHealth: 8.5 }, false);
+    expect(mockWebviewView.description).toBe(`${mockNode.name} · 8.5`);
+    await messageHandler!({ type: 'clearSelection' });
+    expect(mockWebviewView.description).toBeUndefined();
+  });
+
   it('responds to ready message with details initialization', async () => {
     provider.setSelectedNode(mockNode, false);
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);

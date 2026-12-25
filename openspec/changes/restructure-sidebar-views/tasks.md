@@ -2,13 +2,13 @@
 
 ## 1. Step 1: tidy up the existing views
 
-- [ ] 1.1 Drop "Auspex" from the view titles in `package.nls.json` and `package.nls.de.json` and from `viewTitles` in `src/i18n.ts`; verify `test/i18n.test.ts` passes with the new titles
-- [ ] 1.2 Start the five selection views collapsed (`"visibility": "collapsed"` in `package.json`); verify the manifest still parses and the values are accepted by the `vscode` schema
-- [ ] 1.3 Replace the five figure cards in `OverviewProvider` with one compact block (health score with bar, then LOC, files, commits, authors on one line) and the empty figures before the first scan with a hint and scan action; verify with updated `test/overviewProvider.test.ts`
-- [ ] 1.4 Render hotspots in `SidebarProvider` as one-line rows (rank, name, churn bar with the 50 % / 20 % colour steps, health value or dash) and mark the selected row; verify with updated `test/sidebarProvider.test.ts`, including a 7 % row that is not in the alarm colour and a row without health
-- [ ] 1.5 Add pure functions for the view descriptions (selection: `<name> · <health>`, workspace: `<LOC> LOC · <files>`) and set `view.description` in the providers on snapshot and selection changes; verify with unit tests for the functions and a provider test that the description follows the selection
-- [ ] 1.6 Replace the empty states of the Details and Health modes in `webview/src/App.tsx` with one hint line each; verify with `test/panelsRender.test.ts` that no KPI or explanation card renders without a selection
-- [ ] 1.7 Run `npm test` and `npm run build`; verify both succeed, then render the sidebar and compare it with the step 1 mockup
+- [x] 1.1 Drop "Auspex" from the view titles in `package.nls.json` and `package.nls.de.json` and from `viewTitles` in `src/i18n.ts`; verify `test/i18n.test.ts` passes with the new titles
+- [x] 1.2 Start the five selection views collapsed (`"visibility": "collapsed"` in `package.json`); verify the manifest still parses and the values are accepted by the `vscode` schema
+- [x] 1.3 Replace the five figure cards in `OverviewProvider` with one compact block (health score with bar, then LOC, files, commits, authors on one line) and the empty figures before the first scan with a hint and scan action; verify with updated `test/overviewProvider.test.ts`
+- [x] 1.4 Render hotspots in `SidebarProvider` as one-line rows (rank, name, churn bar with the 50 % / 20 % colour steps, health value or dash) and mark the selected row; verify with updated `test/sidebarProvider.test.ts`, including a 7 % row that is not in the alarm colour and a row without health
+- [x] 1.5 Add pure functions for the view descriptions (selection: `<name> · <health>`, workspace: `<LOC> LOC · <files>`) and set `view.description` in the providers on snapshot and selection changes; verify with unit tests for the functions and a provider test that the description follows the selection
+- [x] 1.6 Replace the empty states of the Details and Health modes in `webview/src/App.tsx` with one hint line each; verify with `test/panelsRender.test.ts` that no KPI or explanation card renders without a selection
+- [x] 1.7 Run `npm test` and `npm run build`; verify both succeed, then render the sidebar and compare it with the step 1 mockup
 
 ## 2. Step 2: Workspace view
 

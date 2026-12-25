@@ -110,52 +110,33 @@ describe('AuspexSidebarProvider', () => {
 
     provider.updateSnapshot(snapshot);
 
-    expect(mockWebviewView.webview.html).toContain('Hotspots (1)');
+    expect(mockWebviewView.webview.html).toContain('hotspot-row');
     expect(mockWebviewView.webview.html).toContain('core.ts');
     expect(mockWebviewView.webview.html).toContain('95% churn');
     expect(mockWebviewView.webview.html).toContain('25 commits');
+    expect(mockWebviewView.description).toBe('1');
   });
 
-  it('renders compact unified header when a node is selected', () => {
+  it('marks the selected hotspot row instead of repeating the file header', () => {
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
+    provider.updateSnapshot({
+      timestamp: Date.now(),
+      workspacePath: '/test/workspace',
+      totalFiles: 2,
+      totalLoc: 300,
+      hotspots: [
+        { filePath: 'src/core.ts', name: 'core.ts', loc: 200, churnScore: 0.95, commitCount: 25, fixCount: 3, defectRatio: 0.1 },
+        { filePath: 'src/other.ts', name: 'other.ts', loc: 100, churnScore: 0.07, commitCount: 2, fixCount: 0, defectRatio: 0 },
+      ],
+      tree: { name: 'root', path: '', type: 'directory', value: 300, children: [] },
+    } as any);
 
-    provider.setSelectedNode({
-      name: 'core.ts',
-      path: 'src/core.ts',
-      type: 'file',
-      loc: 1200,
-      commitCount: 25,
-      churnScore: 0.95,
-      fixCount: 3,
-      linesAdded: 50,
-      linesDeleted: 10,
-    });
+    provider.setSelectedNode({ name: 'core.ts', path: 'src/core.ts', type: 'file' });
 
-    expect(mockWebviewView.webview.html).toContain('core.ts');
-    expect(mockWebviewView.webview.html).toContain('src/core.ts');
-    expect(mockWebviewView.webview.html).toContain('file-indicator');
-    expect(mockWebviewView.webview.html).toContain('file-actions');
-    expect(mockWebviewView.webview.html).toContain('icon-action-btn');
-    expect(mockWebviewView.webview.html).toContain("openFile', filePath: 'src/core.ts'");
-    expect(mockWebviewView.webview.html).toContain("clearSelection'");
-    expect(mockWebviewView.webview.html).toContain('3 Bugfixes');
-  });
-
-  it('renders health badge in selected-card when codeHealth is available', () => {
-    provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
-
-    provider.setSelectedNode({
-      name: 'healthService.ts',
-      path: 'src/healthService.ts',
-      type: 'file',
-      loc: 300,
-      commitCount: 5,
-      churnScore: 0.4,
-      codeHealth: 8.5,
-    });
-
-    expect(mockWebviewView.webview.html).toContain('health-badge');
-    expect(mockWebviewView.webview.html).toContain('8.5 Health');
+    const html: string = mockWebviewView.webview.html;
+    expect(html).not.toContain('class="file-indicator"');
+    expect(html.match(/hotspot-row selected/g)).toHaveLength(1);
+    expect(html).toMatch(/hotspot-row selected" data-path="src\/core\.ts"/);
   });
 
   it('renders all hotspots without truncating to 5', () => {
@@ -180,7 +161,7 @@ describe('AuspexSidebarProvider', () => {
       tree: { name: 'root', path: '', type: 'directory', value: 3600, children: [] },
     });
 
-    expect(mockWebviewView.webview.html).toContain('Hotspots (8)');
+    expect(mockWebviewView.webview.html.match(/class="hotspot-row/g)).toHaveLength(8);
     for (let i = 0; i < 8; i++) {
       expect(mockWebviewView.webview.html).toContain(`file${i}.ts`);
     }

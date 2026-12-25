@@ -112,6 +112,17 @@ describe('Panels Render Testing', () => {
     delete (globalThis as any).__AUSPEX_VIEW__;
   });
 
+  it('shows one hint instead of KPI and explanation cards when nothing is selected', () => {
+    for (const view of ['details', 'health']) {
+      (globalThis as any).window = { __AUSPEX_VIEW__: view, location: { search: '' } };
+      const html = renderToStaticMarkup(React.createElement(App));
+      delete (globalThis as any).window;
+      expect(html.match(/class="empty-hint"/g)).toHaveLength(1);
+      expect(html).not.toContain('Workspace Code Health');
+      expect(html).not.toContain('Workspace Overview');
+    }
+  });
+
   it('renders reusable FileHeader component in all variants without error', () => {
     // Normal file
     const html1 = renderToStaticMarkup(React.createElement(FileHeader, {

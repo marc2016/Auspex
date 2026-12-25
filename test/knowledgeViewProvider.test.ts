@@ -92,7 +92,7 @@ describe('AuspexKnowledgeViewProvider', () => {
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
 
     expect(mockWebviewView.webview.options.enableScripts).toBe(true);
-    expect(mockWebviewView.webview.html).toMatch(/Auspex (Monopolwissen|Knowledge Monopolies)/);
+    expect(mockWebviewView.webview.html).toMatch(/Wissen|Knowledge/);
   });
 
   it('sends init message with view=knowledge and current node when webview posts ready', async () => {

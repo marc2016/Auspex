@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import type { AnalysisSnapshot, AuspexScope } from '../analyzer/types';
 import { resolveLanguage, EXT_STRINGS } from '../i18n';
+import { renderFiguresHtml, WORKSPACE_FRAGMENT_CSS } from './workspaceHtml';
+import { workspaceDescription } from './viewDescriptions';
 
 const MDI_TELESCOPE = 'M21.9,8.9L20.2,9.9L16.2,3L17.9,2L21.9,8.9M9.8,7.9L12.8,13.1L18.9,9.6L15.9,4.4L9.8,7.9M11.4,12.7L9.4,9.2L5.1,11.7L7.1,15.2L11.4,12.7M2.1,14.6L3.1,16.3L5.7,14.8L4.7,13.1L2.1,14.6M12.1,14L11.8,13.6L7.5,16.1L7.8,16.5C8,16.8 8.3,17.1 8.6,17.3L7,22H9L10.4,17.7H10.5L12,22H14L12.1,16.4C12.6,15.7 12.6,14.8 12.1,14Z';
 const MDI_REFRESH = 'M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z';
@@ -96,6 +98,10 @@ export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
 
   private _getHtmlForWebview(): string {
     const s = this._currentSnapshot;
+    if (this._view) {
+      const l = resolveLanguage();
+      this._view.description = workspaceDescription(s, l, EXT_STRINGS[l].files);
+    }
     const scope = this._currentScope;
     const mode = scope.mode || 'all';
     const preset = scope.timeframePreset || '30d';
@@ -210,54 +216,7 @@ export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
         </div>
       `
       : `
-        <!-- Overall Health Card -->
-        <div class="card health-card" style="border-color: ${healthColor}40;">
-          <div class="card-header">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              ${renderMdiSvg(MDI_HEART_BEAT, 15, healthColor)}
-              <span style="font-weight: 600; font-size: 11px;">${t.overallHealth}</span>
-            </div>
-            <span class="health-badge" style="color: ${healthColor}; background-color: ${healthBg}; border: 1px solid ${healthColor}33;">
-              ${healthLabel}
-            </span>
-          </div>
-          <div style="display: flex; align-items: baseline; gap: 6px; margin: 6px 0;">
-            <span style="font-size: 24px; font-weight: 800; color: ${healthColor};">
-              ${healthScore.toFixed(1)}
-            </span>
-            <span style="font-size: 11px; color: var(--vscode-descriptionForeground);">/ 10.0</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: ${healthPercent}%; background-color: ${healthColor};"></div>
-          </div>
-        </div>
-
-        <!-- Workspace Stats Grid -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-num">${totalLocFormatted}</span>
-            <span class="stat-label">${t.totalLoc}</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-num">${totalCommits}</span>
-            <span class="stat-label">${mode === 'worktree' ? (lang === 'de' ? 'Änderungen' : 'Changes') : t.commits}</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-num">${totalFiles}</span>
-            <span class="stat-label">${t.files}</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-num">${contributorsCount}</span>
-            <span class="stat-label">${t.contributors}</span>
-          </div>
-          <div class="stat-card" style="grid-column: span 2;">
-            <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-              ${renderMdiSvg(MDI_FIRE, 14, '#ef4444')}
-              <span class="stat-num">${hotspotsCount}</span>
-            </div>
-            <span class="stat-label">${t.hotspots}</span>
-          </div>
-        </div>
+        ${s ? renderFiguresHtml(s, lang, t, mode) : ''}
       `;
 
     const contentHtml = s
@@ -513,6 +472,7 @@ export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
             padding: 16px 12px;
             border-style: dashed;
           }
+          ${WORKSPACE_FRAGMENT_CSS}
         </style>
       </head>
       <body>

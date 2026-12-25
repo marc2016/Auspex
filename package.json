@@ -218,27 +218,32 @@
         {
           "type": "webview",
           "id": "auspex.detailsView",
-          "name": "%views.detailsView%"
+          "name": "%views.detailsView%",
+          "visibility": "collapsed"
         },
         {
           "type": "webview",
           "id": "auspex.healthView",
-          "name": "%views.healthView%"
+          "name": "%views.healthView%",
+          "visibility": "collapsed"
         },
         {
           "type": "webview",
           "id": "auspex.couplingView",
-          "name": "%views.couplingView%"
+          "name": "%views.couplingView%",
+          "visibility": "collapsed"
         },
         {
           "type": "webview",
           "id": "auspex.knowledgeView",
-          "name": "%views.knowledgeView%"
+          "name": "%views.knowledgeView%",
+          "visibility": "collapsed"
         },
         {
           "type": "webview",
           "id": "auspex.callsView",
-          "name": "%views.callsView%"
+          "name": "%views.callsView%",
+          "visibility": "collapsed"
         }
       ]
     },

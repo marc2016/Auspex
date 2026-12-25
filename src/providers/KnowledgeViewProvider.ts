@@ -5,6 +5,7 @@ import type { TreeNode, AnalysisSnapshot } from '../analyzer/types';
 import { openFileInEditor } from '../utils/navigation';
 import { openCommitDiffInEditor } from '../utils/gitDiff';
 import { resolveLanguage, EXT_STRINGS } from '../i18n';
+import { selectionDescription } from './viewDescriptions';
 import { saveAuthorAliases } from '../utils/authorAliases';
 
 export class AuspexKnowledgeViewProvider implements vscode.WebviewViewProvider {
@@ -44,6 +45,7 @@ export class AuspexKnowledgeViewProvider implements vscode.WebviewViewProvider {
   public setSelectedNode(node: TreeNode | null, reveal = true): void {
     this._selectedNode = node;
     if (this._view) {
+      this._view.description = selectionDescription(node);
       this._view.webview.postMessage({
         type: 'node:set',
         payload: node,
@@ -60,6 +62,7 @@ export class AuspexKnowledgeViewProvider implements vscode.WebviewViewProvider {
     _token: vscode.CancellationToken
   ): void {
     this._view = webviewView;
+    webviewView.description = selectionDescription(this._selectedNode);
 
     webviewView.webview.options = {
       enableScripts: true,
@@ -105,6 +108,7 @@ export class AuspexKnowledgeViewProvider implements vscode.WebviewViewProvider {
           break;
         case 'clearSelection':
           this._selectedNode = null;
+          webviewView.description = undefined;
           webviewView.webview.postMessage({
             type: 'node:set',
             payload: null,

@@ -201,10 +201,10 @@ describe('i18n Localization', () => {
     expect(enKeys).toEqual(deKeys);
 
     // Check specific view titles
-    expect(nlsDe['views.knowledgeView']).toBe('Auspex Monopolwissen');
-    expect(nlsEn['views.knowledgeView']).toBe('Auspex Knowledge Monopolies');
-    expect(nlsDe['views.couplingView']).toBe('Auspex Kopplung');
-    expect(nlsEn['views.couplingView']).toBe('Auspex Coupling');
+    expect(nlsDe['views.knowledgeView']).toBe('Wissen');
+    expect(nlsEn['views.knowledgeView']).toBe('Knowledge');
+    expect(nlsDe['views.couplingView']).toBe('Kopplung');
+    expect(nlsEn['views.couplingView']).toBe('Coupling');
 
     // Check that package.json references valid NLS keys
     const pkgStr = JSON.stringify(pkg);

@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import type { AnalysisSnapshot, HotspotItem } from '../analyzer/types';
 import { openFileInEditor } from '../utils/navigation';
 import { resolveLanguage, EXT_STRINGS } from '../i18n';
+import { renderHotspotListHtml, HOTSPOT_LIST_SCRIPT, WORKSPACE_FRAGMENT_CSS } from './workspaceHtml';
 
 const MDI_FIRE = 'M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2M14.5 17.5C14.22 17.74 13.76 18 13.4 18.1C12.28 18.5 11.16 17.94 10.5 17.28C11.69 17 12.4 16.12 12.61 15.23C12.78 14.43 12.46 13.77 12.33 13C12.21 12.26 12.23 11.63 12.5 10.94C12.69 11.32 12.89 11.7 13.13 12C13.9 13 15.11 13.44 15.37 14.8C15.41 14.94 15.43 15.08 15.43 15.23C15.46 16.05 15.1 16.95 14.5 17.5H14.5Z';
 const MDI_TELESCOPE = 'M21.9,8.9L20.2,9.9L16.2,3L17.9,2L21.9,8.9M9.8,7.9L12.8,13.1L18.9,9.6L15.9,4.4L9.8,7.9M11.4,12.7L9.4,9.2L5.1,11.7L7.1,15.2L11.4,12.7M2.1,14.6L3.1,16.3L5.7,14.8L4.7,13.1L2.1,14.6M12.1,14L11.8,13.6L7.5,16.1L7.8,16.5C8,16.8 8.3,17.1 8.6,17.3L7,22H9L10.4,17.7H10.5L12,22H14L12.1,16.4C12.6,15.7 12.6,14.8 12.1,14Z';
@@ -147,79 +148,15 @@ export class AuspexSidebarProvider implements vscode.WebviewViewProvider {
 
   private _getHtmlForWebview(): string {
     const s = this._currentSnapshot;
+    if (this._view) {
+      this._view.description = s ? String(s.hotspots.length) : undefined;
+    }
     const lang = resolveLanguage();
     const t = EXT_STRINGS[lang];
 
-    const selectedLocPctStr = (s?.totalLoc && s.totalLoc > 0 && this._selectedNode)
-      ? ` (${(((this._selectedNode.loc || 0) / s.totalLoc) * 100).toFixed(1)}%)`
-      : '';
-
-    const rawHealthScore = typeof this._selectedNode?.codeHealth === 'number'
-      ? this._selectedNode.codeHealth
-      : (this._selectedNode?.biomarkers && Array.isArray(this._selectedNode.biomarkers) && this._selectedNode.biomarkers.length > 0)
-      ? Math.max(1.0, 10.0 - this._selectedNode.biomarkers.reduce((acc: number, b: any) => acc + (b.severity === 'high' ? 2 : b.severity === 'medium' ? 1 : 0.5), 0))
-      : undefined;
-
-    const healthBadgeHtml = rawHealthScore !== undefined ? (() => {
-      const isHealthy = rawHealthScore >= 9.0;
-      const isProblematic = rawHealthScore >= 6.0 && rawHealthScore < 9.0;
-      const color = isHealthy ? '#10b981' : isProblematic ? '#f59e0b' : '#ef4444';
-      const bg = isHealthy ? 'rgba(16, 185, 129, 0.12)' : isProblematic ? 'rgba(245, 158, 11, 0.12)' : 'rgba(239, 68, 68, 0.12)';
-      return ` · <span class="health-badge" style="color: ${color}; background-color: ${bg}; padding: 1px 5px; border-radius: 3px; font-weight: 600; border: 1px solid ${color}33;">${rawHealthScore.toFixed(1)} Health</span>`;
-    })() : '';
-
-    const selectedHotspotHtml = this._selectedNode ? `
-      <div class="selected-card">
-        ${renderFileHeaderHtml(this._selectedNode, lang, t)}
-        <div class="hotspot-meta" style="padding-left: 0; margin-top: 4px;">
-          <span>${(this._selectedNode.loc || 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US')} LOC${selectedLocPctStr}</span> · 
-          <span>${this._selectedNode.commitCount || 0} ${t.commits}</span> · 
-          <span class="churn-badge">${Math.round((this._selectedNode.churnScore || 0) * 100)}% ${t.churn}</span>
-          ${(this._selectedNode.fixCount ?? 0) > 0 ? ` · <span style="color: #ef4444; font-weight: 600;">${this._selectedNode.fixCount} Bugfixes</span>` : ''}
-          ${healthBadgeHtml}
-        </div>
-        ${((this._selectedNode.linesAdded ?? 0) > 0 || (this._selectedNode.linesDeleted ?? 0) > 0) ? `
-          <div style="font-size: 11px; display: flex; gap: 8px; margin-top: 4px;">
-            <span style="color: #22c55e; font-weight: 600;">+${(this._selectedNode.linesAdded || 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US')}</span>
-            <span style="color: #ef4444; font-weight: 600;">-${(this._selectedNode.linesDeleted || 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US')}</span>
-          </div>
-        ` : ''}
-      </div>
-    ` : '';
-
-    const hotspotsList = s && s.hotspots.length > 0
-      ? `<div class="section-title">
-           ${renderMdiSvg(MDI_FIRE, 15, '#ef4444')}
-           <span>${t.hotspots} (${s.hotspots.length})</span>
-         </div>
-         <div class="hotspots-list">
-           ${s.hotspots
-             .map(
-               (h: HotspotItem) => {
-                 const hotspotPct = s.totalLoc > 0 ? ` (${((h.loc / s.totalLoc) * 100).toFixed(1)}%)` : '';
-                 return `
-             <div class="hotspot-item" onclick="vscode.postMessage({ type: 'openFile', filePath: '${h.filePath}' })">
-               <div class="hotspot-header">
-                 ${renderMdiSvg(MDI_FILE_CODE, 14, 'var(--accent-color)')}
-                 <span class="hotspot-name">${h.name}</span>
-               </div>
-               <div class="hotspot-meta">
-                 <span>${h.loc} LOC${hotspotPct}</span> · 
-                 <span>${h.commitCount} ${t.commits}</span> · 
-                 <span class="churn-badge">${Math.round(h.churnScore * 100)}% ${t.churn}</span>
-               </div>
-             </div>
-           `;
-               }
-             )
-             .join('')}
-         </div>`
-      : s
-      ? `<p class="empty-msg" style="margin-top: 24px;">${lang === 'de' ? 'Keine Hotspots erkannt' : 'No hotspots detected'}</p>`
-      : '';
+    const hotspotsList = s ? renderHotspotListHtml(s, this._selectedNode?.path, t) : '';
 
     const contentHtml = `
-      ${selectedHotspotHtml}
       ${s ? hotspotsList : `
         <div class="actions">
           <button onclick="vscode.postMessage({ type: 'openTreemap' })">
@@ -551,6 +488,7 @@ export class AuspexSidebarProvider implements vscode.WebviewViewProvider {
             text-align: center;
             margin: 16px 0;
           }
+          ${WORKSPACE_FRAGMENT_CSS}
         </style>
       </head>
       <body>
@@ -558,6 +496,7 @@ export class AuspexSidebarProvider implements vscode.WebviewViewProvider {
 
         <script>
           const vscode = acquireVsCodeApi();
+          ${HOTSPOT_LIST_SCRIPT}
         </script>
       </body>
       </html>`;
