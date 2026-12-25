@@ -16,6 +16,10 @@
 </p>
 
 <p align="center">
+  <a href="https://marc2016.github.io/Auspex/">Website</a>
+</p>
+
+<p align="center">
   <img src="assets/screenshots/01-hero-treemap.png" alt="Auspex Interactive Hotspot Treemap in Visual Studio Code" width="100%" />
 </p>
 
@@ -258,6 +262,9 @@ npm run build
 # Watch mode for extension development
 npm run watch
 ```
+
+### Website
+The [product website](https://marc2016.github.io/Auspex/) is plain HTML, CSS and JavaScript in [`website/`](website/), without a build step. To preview it, run `npx serve website`. The workflow [`Website`](.github/workflows/website.yml) publishes the folder to GitHub Pages when it changes on `main`.
 
 ### Creating a Release
 Auspex includes an interactive release manager:
