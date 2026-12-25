@@ -9,12 +9,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.9.0] - 2026-11-20
+
 ### Added
 - **Call Diagram detail levels**:
   - New detail level in every call diagram tab: **Functions** (as before), **Classes** or **Files**. At the class and file levels, classes or files are the boxes and all calls between two boxes are combined into one edge labeled with the number of calls (drawn as inferred only when all of its calls are inferred).
   - Functions of a file outside any class form one box per file at the class level.
   - Dependency cycles between classes or files are marked in red; the toolbar counts them and steps from cycle to cycle, fitting the view to each one. Cycles follow the "hide inferred edges" filter.
   - Folder restriction, focus mode, filters, selection (also of files and classes in the other Auspex views), double-click and the live location marker work at every level.
+
+### Changed
+- **Call diagram loading indicator**: while a call diagram loads, the canvas shows a spinner with the current step (1 of 3: waiting for the analysis, building the structure, computing the layout), the number of functions and the elapsed time, instead of a small text in the toolbar. Focus tabs waiting for workspace data show it too. During a re-layout the previous diagram stays visible, dimmed and still pannable; the indicator appears after 0.3 s, so fast updates do not flash. The "no functions" and "layout failed" messages are shown centered in the canvas.
+
+### Fixed
+- **Call diagram**: choosing, changing or clearing the folder restriction fits the view to the new diagram (a small folder no longer appears as tiny boxes in a corner). New analysis results still keep the viewport.
+- **Call diagram**: a layout that finishes while the tab has no size (for example in a background tab) is no longer fitted to zoom 0; the fit runs as soon as the canvas has a size.
+- **Call diagram**: a folder restriction or focus without any functions shows the empty message instead of an empty canvas.
+
+---
+
+## [1.8.0] - 2026-11-15
+
+### Added
+- **String References in XML Files**:
+  - Function names passed as string arguments (`onClick="invoke('Cart.save')"`) become callers; without configuration only if the name matches exactly one function (*inferred*).
+  - New rule property `dispatchers` (e.g. `["invoke", "App.call"]`): string arguments of these functions resolve like written references (*certain* if unique) and unresolved ones are reported.
+  - The **Auspex** output channel lists the carrier functions of string references with counts, marking configured dispatchers.
+
+---
+
+## [1.7.2] - 2026-11-10
+
+### Added
+- **Live Calls and Pin**:
+  - Live mode (`auspex.calls.liveMode`, on by default; toggle in the Calls view title bar or `auspex.toggleLiveCalls`): the Calls view and call diagram tabs follow the function at the text cursor (innermost function, debounced, matched by name so unsaved line shifts do not matter; new unsaved functions show a "save to analyze" hint).
+  - Pin for the Calls view (title bar) and per call diagram tab (focus bar/toolbar): pinned targets keep their content; the function at the cursor is still marked (location icon in the Calls view, dashed outline in the diagram, panned into view only when off-screen). A pinned focus shows "outside the diagram" with **Focus here**.
+  - Unpinned focus diagrams re-focus on the cursor function with the same depths; workspace/folder diagrams mark and scroll to it.
+
+### Changed
+- Switching the active editor no longer replaces the function in the Calls view with the file (the view keeps its function).
+
+---
+
+## [1.7.1] - 2026-11-09
+
+### Added
 - **Constructor Function Detection (JavaScript)**:
   - Functions that assign methods to `this` (`this.add = function`, `this.total = () => {}`, `this.load = async function`) are recognized as **Constructor** containers, regardless of the capitalization of their name, including constructors inside AMD `define()` and IIFE modules.
   - Aliases of `this` (`var self = this; self.remove = function`) are supported, also inside anonymous callbacks.
@@ -32,31 +73,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Filters (hide inferred edges, hotspots only, folder) and automatic updates after scans and saves; layout computed in a Web Worker (new dependency `elkjs`).
   - Entry points: "Open call diagram for folder" in the details view.
   - **Focus mode**: show only the callers (upwards) and callees (downwards) of one function with separate depths (0-10 or all), "+N" markers for calls beyond the depth and a warning above 300 functions; started from the diagram, the Calls view, an "In diagram" CodeLens or the editor context menu (`auspex.focusInCallDiagram`).
-- **Live Calls and Pin**:
-  - Live mode (`auspex.calls.liveMode`, on by default; toggle in the Calls view title bar or `auspex.toggleLiveCalls`): the Calls view and call diagram tabs follow the function at the text cursor (innermost function, debounced, matched by name so unsaved line shifts do not matter; new unsaved functions show a "save to analyze" hint).
-  - Pin for the Calls view (title bar) and per call diagram tab (focus bar/toolbar): pinned targets keep their content; the function at the cursor is still marked (location icon in the Calls view, dashed outline in the diagram, panned into view only when off-screen). A pinned focus shows "outside the diagram" with **Focus here**.
-  - Unpinned focus diagrams re-focus on the cursor function with the same depths; workspace/folder diagrams mark and scroll to it.
 - **References from XML Files**:
   - New setting `auspex.declarativeReferences` with rules for XML-based files of any extension (attributes, element text, file/function attribute pairs).
   - References (names, `Container.method`, JS expressions, file/function pairs) become callers in the Calls view and count towards the call CodeLens; ambiguous names are marked as inferred.
   - Rule warnings, per-rule counts and unresolved references are written to the new **Auspex** output channel after each scan.
   - Optional heuristic mode for unconfigured XML-like files (`auspex.declarativeReferences.heuristic`, off by default).
-- **String References in XML Files**:
-  - Function names passed as string arguments (`onClick="invoke('Cart.save')"`) become callers; without configuration only if the name matches exactly one function (*inferred*).
-  - New rule property `dispatchers` (e.g. `["invoke", "App.call"]`): string arguments of these functions resolve like written references (*certain* if unique) and unresolved ones are reported.
-  - The **Auspex** output channel lists the carrier functions of string references with counts, marking configured dispatchers.
 
 ### Changed
-- Switching the active editor no longer replaces the function in the Calls view with the file (the view keeps its function).
 - **More precise call resolution**: ES imports and `require` of relative modules, `new X()` and TypeScript type annotations are used to resolve calls as certain; built-in method names on objects of unknown type (`map.get()`, `list.push()`, ...) and ambiguous method names no longer create inferred edges, and in ES modules unimported names are not linked to other files. On Auspex itself, inferred edges dropped from 55 % to 4 %. Call counts in CodeLens and the Calls view become smaller but more reliable.
 - **Treemap structure for constructor functions**: methods assigned to `this` were previously shown as nested helpers of the constructor body (`Cart > add()` under `Cart()`); they are now shown as `add()` directly under the `Cart` container. Code Health scores of affected files may change.
 - **Versioned analysis cache**: cached file results and stored snapshots record the analyzer version. Results from an older version are re-analyzed automatically, so the first scan after updating re-parses all files.
-- **Call diagram loading indicator**: while a call diagram loads, the canvas shows a spinner with the current step (1 of 3: waiting for the analysis, building the structure, computing the layout), the number of functions and the elapsed time, instead of a small text in the toolbar. Focus tabs waiting for workspace data show it too. During a re-layout the previous diagram stays visible, dimmed and still pannable; the indicator appears after 0.3 s, so fast updates do not flash. The "no functions" and "layout failed" messages are shown centered in the canvas.
+
+---
+
+## [1.6.1] - 2026-10-08
 
 ### Fixed
-- **Call diagram**: choosing, changing or clearing the folder restriction fits the view to the new diagram (a small folder no longer appears as tiny boxes in a corner). New analysis results still keep the viewport.
-- **Call diagram**: a layout that finishes while the tab has no size (for example in a background tab) is no longer fitted to zoom 0; the fit runs as soon as the canvas has a size.
-- **Call diagram**: a folder restriction or focus without any functions shows the empty message instead of an empty canvas.
+- **Function and class ranges**: the end of a function or class is detected correctly when it contains comments, strings, template literals or regular expressions with braces.
+- **Navigation**: opening a function or class highlights its complete range, including the closing line, and centers it in the editor.
+- **Editor decorations**: gutter icons and CodeLens follow the source while you type, save or switch editors.
+- **Function detection**: function declarations that span several lines and typed arrow functions are recognized.
+
+---
+
+## [1.6.0] - 2026-09-17
+
+### Added
+- **Nested functions (JavaScript/TypeScript)**: functions inside other functions are recognized and shown with their own metrics.
+- **Components and modules**: Code Health rates them as units of their own, including the finding *God Component*.
+
+### Changed
+- **Code Health of functions with nested functions**: the lines, complexity and nesting of inner functions no longer count towards the outer function. Scores of affected files may change.
+
+---
+
+## [1.5.0] - 2026-09-16
+
+### Added
+- **`.gitignore` support**: files ignored by Git are left out of the analysis. Can be turned off with the new setting `auspex.respectGitIgnore` (on by default).
 
 ---
 
