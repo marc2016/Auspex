@@ -96,6 +96,7 @@ describe('TreemapPanel', () => {
     expect(TreemapPanel.currentPanel).toBe(panel);
     expect(mockPanel.title).toBe('Auspex Treemap');
     expect(mockPanel.webview.html).toBeTruthy();
+    expect(mockPanel.iconPath.fsPath).toMatch(/assets\/icon\.svg$/);
   });
 
   it('reveals existing panel and updates snapshot if already created', () => {

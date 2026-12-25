@@ -20,5 +20,6 @@
   "command.liveCallsOff": "Turn off live mode",
   "command.pinCalls": "Pin Calls view",
   "command.unpinCalls": "Unpin Calls view",
+  "icons.logo": "Auspex logo",
   "config.calls.liveMode": "Live mode: the Calls view and call diagram tabs follow the function at the text cursor."
 }

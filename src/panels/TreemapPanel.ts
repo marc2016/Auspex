@@ -55,6 +55,8 @@ export class TreemapPanel {
       }
     );
 
+    panel.iconPath = vscode.Uri.joinPath(extensionUri, 'assets', 'icon.svg');
+
     TreemapPanel.currentPanel = new TreemapPanel(
       panel,
       extensionUri,

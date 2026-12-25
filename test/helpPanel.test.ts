@@ -4,6 +4,7 @@ vi.mock('vscode', () => {
   return {
     Uri: {
       file: vi.fn((filePath: string) => ({ fsPath: filePath })),
+      joinPath: vi.fn((base: any, ...segments: string[]) => ({ fsPath: [base.fsPath, ...segments].join('/') })),
     },
     ViewColumn: { One: 1 },
     window: {
@@ -48,6 +49,7 @@ describe('HelpPanel', () => {
       }),
       webview: {
         html: '',
+        asWebviewUri: vi.fn((uri: any) => `vscode-webview://${uri.fsPath}`),
         postMessage: vi.fn(),
         onDidReceiveMessage: vi.fn((cb) => {
           messageCallback = cb;
@@ -111,5 +113,11 @@ describe('HelpPanel', () => {
     panel.dispose();
     expect(mockPanel.dispose).toHaveBeenCalled();
     expect(HelpPanel.currentPanel).toBeUndefined();
+  });
+
+  it('shows the logo in the tab and in the heading', () => {
+    HelpPanel.createOrShow(extensionUri);
+    expect(mockPanel.iconPath.fsPath).toBe('/ext/root/assets/icon.svg');
+    expect(mockPanel.webview.html).toContain('<img src="vscode-webview:///ext/root/assets/icon.svg" alt=""');
   });
 });
