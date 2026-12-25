@@ -6,11 +6,11 @@ Defines what the public product website of Auspex offers its visitors, and how c
 ## Requirements
 
 ### Requirement: Explain and offer the extension
-The website SHALL state what Auspex does, show its views, and link to the latest release with installation steps.
+The website SHALL state what Auspex does, show its views, and link to its Marketplace page and the latest release, with installation steps.
 
 #### Scenario: Visitor wants to install Auspex
-- **WHEN** a visitor follows the download link
-- **THEN** the page of the latest GitHub release opens, and the website lists the steps to install the file
+- **WHEN** a visitor follows the main link
+- **THEN** the Marketplace page of Auspex opens, and the website also lists the steps to install the file from the latest GitHub release
 
 ### Requirement: Interactive treemap
 The website SHALL show a treemap of real files sized by lines of code, which the visitor can color by complexity, by changes, or by both, and which names the figures of a file on request.

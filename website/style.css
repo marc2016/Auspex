@@ -107,6 +107,7 @@ dd { margin: 6px 0 0; color: #cfdbe4; max-width: 52ch; }
 .install h2 + p { margin-top: 18px; }
 ol { margin: 0; padding-left: 1.4em; font-size: 1.15rem; }
 li { padding: 0 0 18px 8px; }
+.offline { grid-column: 1 / -1; margin: 0; color: var(--soft); }
 li::marker { font-weight: 750; }
 
 footer { background: var(--sky); padding-block: 28px; }
