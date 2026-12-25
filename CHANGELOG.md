@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Views without a selection show one hint instead of key-figure and explanation cards.
   - The Code Health CodeLens opens the Health tab.
 - **Dependencies**: `simple-git` 4 and current build and test tools fix the known vulnerabilities `npm audit` reported for the extension. Git now runs without the `GIT_*`, `EDITOR` and `PAGER` environment variables VS Code was started with.
+- **Package**: the extension no longer ships files that only serve its development, such as `openspec/` and `.claude/`.
 
 ### Fixed
 - **Coupling graph**: opening it with German as the language no longer crashes the view.
