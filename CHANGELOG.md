@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **New logo**: an A with a bird of prey as its crossbar replaces the four tiles, in the Marketplace, the activity bar and on the website.
+
 ---
 
 ## [2.0.0] - 2026-12-25
