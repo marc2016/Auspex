@@ -23,6 +23,7 @@ vi.mock('vscode', () => {
 
 import { resolveLanguage, EXT_STRINGS } from '../src/i18n';
 import { WEBVIEW_STRINGS, detectInitialLanguage } from '../webview/src/i18n';
+import { treeNode } from './fixtures';
 
 describe('i18n Localization', () => {
   beforeEach(() => {
@@ -143,7 +144,7 @@ describe('i18n Localization', () => {
 
   it('localizes tooltip HTML in both German and English correctly', async () => {
     const { renderTooltipHtml } = await import('../webview/src/components/TreemapViewer');
-    const testNode = {
+    const testNode = treeNode({
       name: 'UserController.ts',
       path: 'src/UserController.ts',
       type: 'file' as const,
@@ -156,7 +157,7 @@ describe('i18n Localization', () => {
       primaryAuthor: 'Alice',
       primaryAuthorPercentage: 92,
       knowledgeRisk: 'high' as const,
-    };
+    });
 
     const deHtml = renderTooltipHtml(testNode, false, 'de');
     expect(deHtml).toContain('Datei');

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import type { AnalysisSnapshot } from '../src/analyzer/types';
 
 vi.mock('vscode', () => {
@@ -25,11 +25,12 @@ vi.mock('../src/utils/navigation', () => ({
 import * as vscode from 'vscode';
 import { openFileInEditor } from '../src/utils/navigation';
 import { AuspexWorkspaceViewProvider } from '../src/providers/WorkspaceViewProvider';
+import { makeSnapshot } from './fixtures';
 
 describe('AuspexWorkspaceViewProvider', () => {
-  let onOpenTreemap: ReturnType<typeof vi.fn>;
-  let onRescan: ReturnType<typeof vi.fn>;
-  let onOpenHelp: ReturnType<typeof vi.fn>;
+  let onOpenTreemap: Mock<() => void>;
+  let onRescan: Mock<() => Promise<void>>;
+  let onOpenHelp: Mock<() => void>;
   let provider: AuspexWorkspaceViewProvider;
   let mockWebviewView: any;
   let messageHandler: ((msg: any) => Promise<void>) | null;
@@ -150,7 +151,7 @@ describe('AuspexWorkspaceViewProvider', () => {
 
   it('renders scope selection controls when snapshot is present', () => {
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
-    const snapshot: AnalysisSnapshot = {
+    const snapshot = makeSnapshot({
       id: 'test-snap',
       scannedAt: '2026-09-11',
       durationMs: 120,
@@ -171,7 +172,7 @@ describe('AuspexWorkspaceViewProvider', () => {
         codeHealth: 9.5,
         children: [],
       },
-    };
+    });
 
     provider.updateSnapshot(snapshot);
 
@@ -203,7 +204,7 @@ describe('AuspexWorkspaceViewProvider', () => {
 
   it('renders empty worktree state when in worktree mode with 0 files', () => {
     provider.resolveWebviewView(mockWebviewView, {} as any, {} as any);
-    const snapshot: AnalysisSnapshot = {
+    const snapshot = makeSnapshot({
       id: 'test-snap',
       scannedAt: '2026-09-11',
       durationMs: 120,
@@ -224,7 +225,7 @@ describe('AuspexWorkspaceViewProvider', () => {
         codeHealth: 10.0,
         children: [],
       },
-    };
+    });
 
     provider.setScope({ mode: 'worktree' });
     provider.updateSnapshot(snapshot);

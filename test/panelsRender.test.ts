@@ -8,8 +8,9 @@ import { FileHeader } from '../webview/src/components/FileHeader';
 import { App } from '../webview/src/App';
 import { SelectionView, tabBadge } from '../webview/src/components/SelectionView';
 import type { TreeNode, AnalysisSnapshot } from '../src/analyzer/types';
+import { makeSnapshot, treeNode } from './fixtures';
 
-const mockFileNode: TreeNode = {
+const mockFileNode = treeNode({
   name: 'auth.ts',
   path: 'src/auth.ts',
   type: 'file',
@@ -23,20 +24,18 @@ const mockFileNode: TreeNode = {
   linesAdded: 80,
   linesDeleted: 20,
   defectRatio: 0.2,
-  contributors: [{ name: 'Alice', commits: 5, percentage: 100 }],
+  contributors: [{ name: 'Alice', commits: 5, linesAdded: 80, linesDeleted: 20, percentage: 100 }],
   temporalCoupling: [{ filePath: 'src/user.ts', coChanges: 4, couplingDegree: 0.8, totalCommits: 5 }],
   primaryAuthor: 'Alice',
   primaryAuthorPercentage: 100,
   codeHealth: 8.5,
-  biomarkers: [{ type: 'complexFunction', severity: 'medium', details: 'High cyclomatic complexity', functionName: 'login' }],
-};
+  biomarkers: [{ type: 'brain_method', severity: 'medium', details: 'High cyclomatic complexity', functionName: 'login' }],
+});
 
-const mockSnapshot: AnalysisSnapshot = {
-  timestamp: Date.now(),
+const mockSnapshot = makeSnapshot({
   workspacePath: '/workspace',
   totalLoc: 5000,
   totalFiles: 25,
-  commitCount: 150,
   tree: {
     name: 'root',
     path: '',
@@ -61,13 +60,15 @@ const mockSnapshot: AnalysisSnapshot = {
     monopolyPercentage: 40,
     totalAuthors: 3,
     topAuthors: [
-      { name: 'Alice', totalCommits: 80, fileCount: 15, percentageOfCodebase: 60, monopolyFileCount: 8 },
+      { name: 'Alice', totalCommits: 80, linesAdded: 2000, linesDeleted: 500, fileCount: 15, percentageOfCodebase: 60, monopolyFileCount: 8 },
     ],
     highestRiskFiles: [
       { filePath: 'src/core.ts', name: 'core.ts', primaryAuthor: 'Alice', ownershipPercentage: 90, loc: 500, commitCount: 30, churnScore: 0.8, riskLevel: 'high' },
     ],
   },
-};
+});
+
+const noop = () => {};
 
 describe('Panels Render Testing', () => {
   it('renders KnowledgePanel in File Mode and Project Mode without error', () => {
@@ -85,12 +86,12 @@ describe('Panels Render Testing', () => {
   });
 
   it('renders TreemapDetailsPanel in Details, Health, and All modes without error', () => {
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'details' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'details' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'health' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'health' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'all' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'all' }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'details', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'details', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'health', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'health', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'all', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'all', onClose: noop, onOpenFile: noop }))).not.toThrow();
   });
 
   const selectionProps = {

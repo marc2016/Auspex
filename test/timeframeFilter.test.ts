@@ -5,6 +5,7 @@ import {
   filterTreeByTimeframe,
   type TimeframeOption,
 } from '../webview/src/utils/timeframeFilter';
+import { treeNode } from './fixtures';
 
 describe('timeframeFilter', () => {
   const fixedNow = 1726000000000; // Reference timestamp
@@ -225,7 +226,7 @@ describe('timeframeFilter', () => {
     });
 
     it('recalculates and preserves primaryAuthor and knowledgeRisk in filtered timeframe', () => {
-      const tree: TreeNode = {
+      const tree = treeNode({
         name: 'module.ts',
         path: 'module.ts',
         type: 'file',
@@ -253,7 +254,7 @@ describe('timeframeFilter', () => {
             linesDeleted: 5,
           },
         ],
-      };
+      });
 
       const filtered = filterTreeByTimeframe(tree, '1w', fixedNow);
       expect(filtered.primaryAuthor).toBe('New Dev');

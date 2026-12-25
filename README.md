@@ -238,13 +238,16 @@ You can customize Auspex in VS Code Settings (`Cmd+,` / `Ctrl+,` → search for 
 Tasks and bugs are tracked in [GitHub Issues](https://github.com/marc2016/Auspex/issues). [AGENTS.md](AGENTS.md) describes how issues, labels and OpenSpec changes work together.
 
 ### Prerequisites
-- Node.js 20+
+- Node.js 22+
 - npm 10+
 
 ### Setup & Build
 ```bash
 # Install dependencies
 npm install
+
+# Check types
+npm run typecheck
 
 # Run unit tests (Vitest)
 npm test
