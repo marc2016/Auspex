@@ -12,6 +12,7 @@ vi.mock('simple-git', () => {
 });
 
 import { simpleGit } from 'simple-git';
+import { treeNode } from './fixtures';
 
 describe('scopeFilter', () => {
   const now = 1750000000000; // Fixed timestamp for reproducible math
@@ -45,7 +46,7 @@ describe('scopeFilter', () => {
     beforeEach(() => {
       vi.clearAllMocks();
 
-      const fileA: TreeNode = {
+      const fileA = treeNode({
         name: 'fileA.ts',
         path: '/src/fileA.ts',
         type: 'file',
@@ -75,9 +76,9 @@ describe('scopeFilter', () => {
             isFix: false,
           },
         ],
-      };
+      });
 
-      const fileB: TreeNode = {
+      const fileB = treeNode({
         name: 'fileB.ts',
         path: '/src/fileB.ts',
         type: 'file',
@@ -98,9 +99,9 @@ describe('scopeFilter', () => {
             isFix: false,
           },
         ],
-      };
+      });
 
-      const root: TreeNode = {
+      const root = treeNode({
         name: 'root',
         path: '/',
         type: 'folder',
@@ -124,7 +125,7 @@ describe('scopeFilter', () => {
             children: [fileA, fileB],
           },
         ],
-      };
+      });
 
       sampleSnapshot = {
         id: 'snap-1',

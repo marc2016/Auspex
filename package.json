@@ -438,6 +438,7 @@
     "build": "npm run compile:ext && npm run compile:webview",
     "watch:ext": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
     "package": "vsce package --no-git-tag-version",
+    "typecheck": "tsc --noEmit -p .",
     "test": "vitest run"
   },
   "dependencies": {

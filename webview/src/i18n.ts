@@ -144,8 +144,7 @@ export const WEBVIEW_STRINGS = {
       backToProject: 'Zur Projektübersicht',
       openFile: 'Im Editor öffnen',
       minCoupling: 'Min. Kopplung:',
-      couplingThreshold: 'Min. Kopplung',
-      thresholds: {
+      minCouplingOptions: {
         '0.2': '≥ 20%',
         '0.3': '≥ 30%',
         '0.5': '≥ 50%',
@@ -315,6 +314,7 @@ export const WEBVIEW_STRINGS = {
       codeHealth: 'Code Health:',
       maxCoupling: 'Max. Kopplung:',
       partnerSingle: 'Partner',
+      partnerPlural: 'Partner',
       primaryAuthor: 'Hauptentwickler:',
       monopolyRisk: 'Monopolrisiko:',
       highRisk: 'Hohes Risiko (≥ 75%)',

@@ -377,6 +377,10 @@ async function filterSnapshotTreeByScope(
       commitCount: 0,
       churnScore: 0,
       fixCount: 0,
+      featCount: 0,
+      refactorCount: 0,
+      linesAdded: 0,
+      linesDeleted: 0,
       children: [],
     };
 

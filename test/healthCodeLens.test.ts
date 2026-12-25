@@ -47,6 +47,7 @@ import { HealthCodeLensProvider } from '../src/editor/HealthCodeLensProvider';
 import { JavaScriptExtractor } from '../src/analyzer/extractors/JavaScriptExtractor';
 import { CodeHealthAnalyzer } from '../src/analyzer/codeHealth';
 import { TreeAggregator } from '../src/analyzer/treeAggregator';
+import { treeNode } from './fixtures';
 
 describe('HealthCodeLensProvider', () => {
   let provider: HealthCodeLensProvider;
@@ -261,7 +262,7 @@ describe('HealthCodeLensProvider', () => {
     expect(lenses[0].range.start.line).toBe(4);
 
     // Dynamic update moves add to line 12 (e.g. after user inserted lines above)
-    const updatedNode: TreeNode = {
+    const updatedNode = treeNode({
       name: 'calc.ts',
       path: 'src/calc.ts',
       type: 'file',
@@ -280,7 +281,7 @@ describe('HealthCodeLensProvider', () => {
           codeHealth: 9.5,
         },
       ],
-    };
+    });
 
     provider.setFileNode('src/calc.ts', updatedNode);
     lenses = provider.provideCodeLenses(doc, {} as any);

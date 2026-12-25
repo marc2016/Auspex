@@ -234,6 +234,9 @@ Tasks and bugs are tracked in [GitHub Issues](https://github.com/marc2016/Auspex
 # Install dependencies
 npm install
 
+# Check types
+npm run typecheck
+
 # Run unit tests (Vitest)
 npm test
 
