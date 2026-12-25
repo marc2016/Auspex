@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install Dependencies
@@ -29,6 +29,9 @@ jobs:
         run: |
           shellcheck -S warning scripts/*.sh
           scripts/sync-issue-status.test.sh
+
+      - name: Check Types
+        run: npm run typecheck
 
       - name: Run Unit Tests
         run: npm test

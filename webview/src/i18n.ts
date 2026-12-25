@@ -113,6 +113,7 @@ export const WEBVIEW_STRINGS = {
     bugfixBadge: 'Bugfix',
     viewInJiraTooltip: 'In Jira öffnen',
     jiraTicket: 'Jira-Ticket',
+    selectionTabs: { details: 'Details', health: 'Health', coupling: 'Kopplung', knowledge: 'Wissen' },
     noNodeSelectedTitle: 'Kein Element ausgewählt',
     noNodeSelectedDesc: 'Klicke auf eine Datei oder Methode in der Treemap, um Details, Beteiligte und Commits anzuzeigen.',
     detailsSidebarTitle: 'Element-Details',
@@ -144,8 +145,7 @@ export const WEBVIEW_STRINGS = {
       backToProject: 'Zur Projektübersicht',
       openFile: 'Im Editor öffnen',
       minCoupling: 'Min. Kopplung:',
-      couplingThreshold: 'Min. Kopplung',
-      thresholds: {
+      minCouplingOptions: {
         '0.2': '≥ 20%',
         '0.3': '≥ 30%',
         '0.5': '≥ 50%',
@@ -315,6 +315,7 @@ export const WEBVIEW_STRINGS = {
       codeHealth: 'Code Health:',
       maxCoupling: 'Max. Kopplung:',
       partnerSingle: 'Partner',
+      partnerPlural: 'Partner',
       primaryAuthor: 'Hauptentwickler:',
       monopolyRisk: 'Monopolrisiko:',
       highRisk: 'Hohes Risiko (≥ 75%)',
@@ -457,6 +458,7 @@ export const WEBVIEW_STRINGS = {
     bugfixBadge: 'Bugfix',
     viewInJiraTooltip: 'Open in Jira',
     jiraTicket: 'Jira Ticket',
+    selectionTabs: { details: 'Details', health: 'Health', coupling: 'Coupling', knowledge: 'Knowledge' },
     noNodeSelectedTitle: 'No item selected',
     noNodeSelectedDesc: 'Click on a file or method in the treemap to view details, contributors, and commits.',
     detailsSidebarTitle: 'Item Details',

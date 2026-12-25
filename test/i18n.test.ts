@@ -23,6 +23,7 @@ vi.mock('vscode', () => {
 
 import { resolveLanguage, EXT_STRINGS } from '../src/i18n';
 import { WEBVIEW_STRINGS, detectInitialLanguage } from '../webview/src/i18n';
+import { treeNode } from './fixtures';
 
 describe('i18n Localization', () => {
   beforeEach(() => {
@@ -70,12 +71,8 @@ describe('i18n Localization', () => {
       expect(t.noChangedFilesFound).toBeTruthy();
       expect(t.diffOpenError('failed')).toContain('failed');
       expect(t.fallbackBuildNotice).toBeTruthy();
-      expect(t.viewTitles.overview).toBeTruthy();
-      expect(t.viewTitles.hotspots).toBeTruthy();
-      expect(t.viewTitles.details).toBeTruthy();
-      expect(t.viewTitles.health).toBeTruthy();
-      expect(t.viewTitles.coupling).toBeTruthy();
-      expect(t.viewTitles.knowledge).toBeTruthy();
+      expect(t.viewTitles.workspace).toBeTruthy();
+      expect(t.viewTitles.selection).toBeTruthy();
     }
   });
 
@@ -147,7 +144,7 @@ describe('i18n Localization', () => {
 
   it('localizes tooltip HTML in both German and English correctly', async () => {
     const { renderTooltipHtml } = await import('../webview/src/components/TreemapViewer');
-    const testNode = {
+    const testNode = treeNode({
       name: 'UserController.ts',
       path: 'src/UserController.ts',
       type: 'file' as const,
@@ -160,7 +157,7 @@ describe('i18n Localization', () => {
       primaryAuthor: 'Alice',
       primaryAuthorPercentage: 92,
       knowledgeRisk: 'high' as const,
-    };
+    });
 
     const deHtml = renderTooltipHtml(testNode, false, 'de');
     expect(deHtml).toContain('Datei');
@@ -201,10 +198,22 @@ describe('i18n Localization', () => {
     expect(enKeys).toEqual(deKeys);
 
     // Check specific view titles
-    expect(nlsDe['views.knowledgeView']).toBe('Auspex Monopolwissen');
-    expect(nlsEn['views.knowledgeView']).toBe('Auspex Knowledge Monopolies');
-    expect(nlsDe['views.couplingView']).toBe('Auspex Kopplung');
-    expect(nlsEn['views.couplingView']).toBe('Auspex Coupling');
+    expect(nlsDe['views.selectionView']).toBe('Auswahl');
+    expect(nlsEn['views.selectionView']).toBe('Selection');
+
+    // Exactly three views, none repeating the product name, each title-bar action in one view only
+    const views = pkg.contributes.views['auspex-sidebar'];
+    expect(views.map((v: any) => v.id)).toEqual(['auspex.workspaceView', 'auspex.selectionView', 'auspex.callsView']);
+    for (const v of views) {
+      const key = v.name.replace(/%/g, '');
+      expect(nlsEn[key]).not.toContain('Auspex');
+      expect(nlsDe[key]).not.toContain('Auspex');
+    }
+    for (const entry of pkg.contributes.menus['view/title']) {
+      expect(entry.when.match(/view == /g)).toHaveLength(1);
+    }
+    const openFile = pkg.contributes.menus['view/title'].find((e: any) => e.command === 'auspex.openSelectedFile');
+    expect(openFile.when).toBe('view == auspex.selectionView && auspex.hasSelectedFile');
 
     // Check that package.json references valid NLS keys
     const pkgStr = JSON.stringify(pkg);

@@ -5,7 +5,9 @@ const openTextDocument = vi.fn();
 
 vi.mock('vscode', () => ({
   Uri: { file: vi.fn((p: string) => ({ scheme: 'file', fsPath: p })) },
-  Position: vi.fn().mockImplementation((line: number, character: number) => ({ line, character })),
+  Position: vi.fn().mockImplementation(function (line: number, character: number) {
+    return { line, character };
+  }),
   commands: { executeCommand: (...args: any[]) => executeCommand(...args) },
   workspace: { openTextDocument: (...args: any[]) => openTextDocument(...args) },
 }));
@@ -16,7 +18,13 @@ import type { CallFunctionRef } from '../../src/analyzer/calls/types';
 const WS = '/ws';
 const fns: CallFunctionRef[] = [
   { id: 'src/a.ts#save', file: 'src/a.ts', qualifiedName: 'save', startLine: 1, endLine: 5 },
-  { id: 'src/b.ts#Store.persist', file: 'src/b.ts', qualifiedName: 'Store.persist', startLine: 3, endLine: 8 },
+  {
+    id: 'src/b.ts#Store.persist',
+    file: 'src/b.ts',
+    qualifiedName: 'Store.persist',
+    startLine: 3,
+    endLine: 8,
+  },
   { id: 'src/c.ts#submit', file: 'src/c.ts', qualifiedName: 'submit', startLine: 10, endLine: 20 },
 ];
 const item = (file: string, line0: number) => ({
@@ -28,7 +36,10 @@ describe('LspCallSource', () => {
   beforeEach(() => {
     executeCommand.mockReset();
     openTextDocument.mockReset();
-    openTextDocument.mockResolvedValue({ lineCount: 50, lineAt: () => ({ text: 'export function save() {' }) });
+    openTextDocument.mockResolvedValue({
+      lineCount: 50,
+      lineAt: () => ({ text: 'export function save() {' }),
+    });
   });
 
   it('maps incoming and outgoing call hierarchy items to known functions', async () => {
@@ -78,7 +89,9 @@ describe('LspCallSource', () => {
 
   it('stops after preparing when cancelled', async () => {
     executeCommand.mockResolvedValue([item('/ws/src/a.ts', 0)]);
-    const edges = await new LspCallSource(WS, fns).query(fns[0], { token: { isCancellationRequested: true } as any });
+    const edges = await new LspCallSource(WS, fns).query(fns[0], {
+      token: { isCancellationRequested: true } as any,
+    });
     expect(edges).toEqual([]);
     expect(executeCommand).toHaveBeenCalledTimes(1);
   });

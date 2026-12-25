@@ -326,7 +326,7 @@ export const CouplingGraphViewer: React.FC<Props> = ({
       });
 
     nodeElements.append('title').text((d) => {
-      return `${d.name}\n${d.id}\nLOC: ${d.loc} · Commits: ${d.commitCount}\nCode Health: ${d.codeHealth.toFixed(1)}/10`;
+      return `${d.name}\n${d.id}\nLOC: ${d.loc} · Commits: ${d.commitCount}\nCode Health: ${d.codeHealth === undefined ? '–' : `${d.codeHealth.toFixed(1)}/10`}`;
     });
 
     // Simulation Tick Updates

@@ -131,28 +131,28 @@
       "view/title": [
         {
           "command": "auspex.openTreemap",
-          "when": "view == auspex.overviewView || view == auspex.sidebarView",
+          "when": "view == auspex.workspaceView",
           "group": "navigation@1"
         },
         {
           "command": "auspex.rescan",
-          "when": "view == auspex.overviewView || view == auspex.sidebarView",
+          "when": "view == auspex.workspaceView",
           "group": "navigation@2"
         },
         {
           "command": "auspex.openHelp",
-          "when": "view == auspex.overviewView || view == auspex.sidebarView",
+          "when": "view == auspex.workspaceView",
           "group": "navigation@3"
         },
         {
           "command": "auspex.openSelectedFile",
-          "when": "view == auspex.detailsView || view == auspex.healthView || view == auspex.couplingView || view == auspex.knowledgeView || (view == auspex.sidebarView && auspex.hasSelectedFile)",
+          "when": "view == auspex.selectionView && auspex.hasSelectedFile",
           "group": "navigation@1"
         },
         {
           "command": "auspex.toggleEditorHealth",
-          "when": "view == auspex.detailsView || view == auspex.healthView || view == auspex.overviewView",
-          "group": "navigation@4"
+          "when": "view == auspex.selectionView",
+          "group": "navigation@2"
         },
         {
           "command": "auspex.liveCallsOn",
@@ -207,33 +207,13 @@
       "auspex-sidebar": [
         {
           "type": "webview",
-          "id": "auspex.overviewView",
-          "name": "%views.overviewView%"
+          "id": "auspex.workspaceView",
+          "name": "%views.workspaceView%"
         },
         {
           "type": "webview",
-          "id": "auspex.sidebarView",
-          "name": "%views.sidebarView%"
-        },
-        {
-          "type": "webview",
-          "id": "auspex.detailsView",
-          "name": "%views.detailsView%"
-        },
-        {
-          "type": "webview",
-          "id": "auspex.healthView",
-          "name": "%views.healthView%"
-        },
-        {
-          "type": "webview",
-          "id": "auspex.couplingView",
-          "name": "%views.couplingView%"
-        },
-        {
-          "type": "webview",
-          "id": "auspex.knowledgeView",
-          "name": "%views.knowledgeView%"
+          "id": "auspex.selectionView",
+          "name": "%views.selectionView%"
         },
         {
           "type": "webview",
@@ -438,6 +418,7 @@
     "build": "npm run compile:ext && npm run compile:webview",
     "watch:ext": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
     "package": "vsce package --no-git-tag-version",
+    "typecheck": "tsc --noEmit -p .",
     "test": "vitest run"
   },
   "dependencies": {
@@ -446,7 +427,7 @@
     "d3": "^7.9.0",
     "elkjs": "^0.9.3",
     "ignore": "^7.0.9",
-    "simple-git": "^3.27.0"
+    "simple-git": "^4.3.0"
   },
   "devDependencies": {
     "@types/d3": "^7.4.3",
@@ -455,12 +436,12 @@
     "@types/react-dom": "^18.3.0",
     "@types/vscode": "^1.90.0",
     "@vitejs/plugin-react": "^4.3.1",
-    "@vscode/vsce": "^3.0.0",
-    "esbuild": "^0.24.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "typescript": "^5.5.3",
-    "vite": "^6.0.0",
-    "vitest": "^2.1.1"
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12"
   }
 }

@@ -164,7 +164,7 @@ export const SystemMapViewer: React.FC<Props> = ({
     const node = g
       .append('g')
       .attr('class', 'nodes')
-      .selectAll('circle')
+      .selectAll<SVGCircleElement, unknown>('circle')
       .data(root.descendants().slice(1))
       .join('circle')
       .attr('cx', (d: any) => d.x)

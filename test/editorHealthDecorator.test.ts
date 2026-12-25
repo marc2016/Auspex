@@ -14,10 +14,12 @@ vi.mock('vscode', () => {
         fsPath: [base.fsPath, ...segments].join('/'),
       })),
     },
-    Range: vi.fn().mockImplementation((startLine, startChar, endLine, endChar) => ({
-      start: { line: startLine, character: startChar },
-      end: { line: endLine, character: endChar },
-    })),
+    Range: vi.fn().mockImplementation(function (startLine, startChar, endLine, endChar) {
+      return {
+        start: { line: startLine, character: startChar },
+        end: { line: endLine, character: endChar },
+      };
+    }),
     MarkdownString: vi.fn().mockImplementation(function (this: any) {
       this.value = '';
       this.isTrusted = false;
@@ -54,6 +56,7 @@ vi.mock('vscode', () => {
 
 import * as vscode from 'vscode';
 import { EditorHealthDecorator } from '../src/editor/EditorHealthDecorator';
+import { treeNode } from './fixtures';
 
 describe('EditorHealthDecorator', () => {
   let decorator: EditorHealthDecorator;
@@ -67,10 +70,7 @@ describe('EditorHealthDecorator', () => {
       'editorGutter.showHealthy': true,
     };
 
-    decorator = new EditorHealthDecorator(
-      { fsPath: '/extension' } as any,
-      '/workspace'
-    );
+    decorator = new EditorHealthDecorator({ fsPath: '/extension' } as any, '/workspace');
 
     mockTree = {
       name: 'root',
@@ -291,7 +291,7 @@ describe('EditorHealthDecorator', () => {
   });
 
   it('updates editor decorations dynamically when setFileNode is called', () => {
-    const updatedNode: TreeNode = {
+    const updatedNode = treeNode({
       name: 'service.ts',
       path: 'src/service.ts',
       type: 'file',
@@ -310,7 +310,7 @@ describe('EditorHealthDecorator', () => {
           codeHealth: 5.5,
         },
       ],
-    };
+    });
 
     decorator.setFileNode('src/service.ts', updatedNode);
     decorator.updateEditor(mockEditor);

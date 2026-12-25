@@ -20,8 +20,12 @@ vi.mock('vscode', () => {
       InCenterIfOutsideViewport: 2,
       AtTop: 3,
     },
-    Range: vi.fn().mockImplementation((start, end) => ({ start, end })),
-    Position: vi.fn().mockImplementation((line, character) => ({ line, character })),
+    Range: vi.fn().mockImplementation(function (start, end) {
+      return { start, end };
+    }),
+    Position: vi.fn().mockImplementation(function (line, character) {
+      return { line, character };
+    }),
   };
 });
 
@@ -42,10 +46,13 @@ describe('openFileInEditor', () => {
     const expectedPath = path.join('/workspace', 'src/foo.ts');
     expect(vscode.Uri.file).toHaveBeenCalledWith(expectedPath);
     expect(vscode.workspace.openTextDocument).toHaveBeenCalled();
-    expect(vscode.window.showTextDocument).toHaveBeenCalledWith(mockDoc, expect.objectContaining({
-      preview: true,
-      preserveFocus: false,
-    }));
+    expect(vscode.window.showTextDocument).toHaveBeenCalledWith(
+      mockDoc,
+      expect.objectContaining({
+        preview: true,
+        preserveFocus: false,
+      })
+    );
   });
 
   it('opens an absolute file path directly without double-prefixing workspace', async () => {

@@ -6,9 +6,11 @@ import { CouplingPanel } from '../webview/src/components/CouplingPanel';
 import { TreemapDetailsPanel } from '../webview/src/components/TreemapDetailsPanel';
 import { FileHeader } from '../webview/src/components/FileHeader';
 import { App } from '../webview/src/App';
+import { SelectionView, tabBadge } from '../webview/src/components/SelectionView';
 import type { TreeNode, AnalysisSnapshot } from '../src/analyzer/types';
+import { makeSnapshot, treeNode } from './fixtures';
 
-const mockFileNode: TreeNode = {
+const mockFileNode = treeNode({
   name: 'auth.ts',
   path: 'src/auth.ts',
   type: 'file',
@@ -22,20 +24,18 @@ const mockFileNode: TreeNode = {
   linesAdded: 80,
   linesDeleted: 20,
   defectRatio: 0.2,
-  contributors: [{ name: 'Alice', commits: 5, percentage: 100 }],
+  contributors: [{ name: 'Alice', commits: 5, linesAdded: 80, linesDeleted: 20, percentage: 100 }],
   temporalCoupling: [{ filePath: 'src/user.ts', coChanges: 4, couplingDegree: 0.8, totalCommits: 5 }],
   primaryAuthor: 'Alice',
   primaryAuthorPercentage: 100,
   codeHealth: 8.5,
-  biomarkers: [{ type: 'complexFunction', severity: 'medium', details: 'High cyclomatic complexity', functionName: 'login' }],
-};
+  biomarkers: [{ type: 'brain_method', severity: 'medium', details: 'High cyclomatic complexity', functionName: 'login' }],
+});
 
-const mockSnapshot: AnalysisSnapshot = {
-  timestamp: Date.now(),
+const mockSnapshot = makeSnapshot({
   workspacePath: '/workspace',
   totalLoc: 5000,
   totalFiles: 25,
-  commitCount: 150,
   tree: {
     name: 'root',
     path: '',
@@ -60,13 +60,15 @@ const mockSnapshot: AnalysisSnapshot = {
     monopolyPercentage: 40,
     totalAuthors: 3,
     topAuthors: [
-      { name: 'Alice', totalCommits: 80, fileCount: 15, percentageOfCodebase: 60, monopolyFileCount: 8 },
+      { name: 'Alice', totalCommits: 80, linesAdded: 2000, linesDeleted: 500, fileCount: 15, percentageOfCodebase: 60, monopolyFileCount: 8 },
     ],
     highestRiskFiles: [
       { filePath: 'src/core.ts', name: 'core.ts', primaryAuthor: 'Alice', ownershipPercentage: 90, loc: 500, commitCount: 30, churnScore: 0.8, riskLevel: 'high' },
     ],
   },
-};
+});
+
+const noop = () => {};
 
 describe('Panels Render Testing', () => {
   it('renders KnowledgePanel in File Mode and Project Mode without error', () => {
@@ -84,32 +86,82 @@ describe('Panels Render Testing', () => {
   });
 
   it('renders TreemapDetailsPanel in Details, Health, and All modes without error', () => {
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'details' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'details' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'health' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'health' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'all' }))).not.toThrow();
-    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'all' }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'details', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'details', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'health', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'health', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'de', mode: 'all', onClose: noop, onOpenFile: noop }))).not.toThrow();
+    expect(() => renderToStaticMarkup(React.createElement(TreemapDetailsPanel, { node: mockFileNode, language: 'en', mode: 'all', onClose: noop, onOpenFile: noop }))).not.toThrow();
   });
 
-  it('renders App in all sidebar modes (health, details, coupling, knowledge) without error', () => {
-    // Test Health view mode
-    (globalThis as any).__AUSPEX_VIEW__ = 'health';
-    expect(() => renderToStaticMarkup(React.createElement(App))).not.toThrow();
+  const selectionProps = {
+    language: 'en' as const,
+    onOpenFile: () => {},
+    onOpenCommitDiff: () => {},
+    onOpenExternal: () => {},
+    onOpenCallDiagram: () => {},
+    onSelectNode: () => {},
+    onClearSelection: () => {},
+    onShowInTreemap: () => {},
+    onSaveAuthorAliases: () => {},
+  };
+  const count = (html: string, needle: string) => html.split(needle).length - 1;
 
-    // Test Details view mode
-    (globalThis as any).__AUSPEX_VIEW__ = 'details';
-    expect(() => renderToStaticMarkup(React.createElement(App))).not.toThrow();
+  it('renders the App in selection mode with four tabs and no element header', () => {
+    (globalThis as any).window = { __AUSPEX_VIEW__: 'selection', location: { search: '' } };
+    const html = renderToStaticMarkup(React.createElement(App));
+    delete (globalThis as any).window;
+    expect(count(html, 'role="tab"')).toBe(4);
+    expect(count(html, 'class="empty-hint"')).toBe(1);
+  });
 
-    // Test Coupling view mode
-    (globalThis as any).__AUSPEX_VIEW__ = 'coupling';
-    expect(() => renderToStaticMarkup(React.createElement(App))).not.toThrow();
+  it('shows the selected element once on every tab of the Selection view', () => {
+    for (const tab of ['details', 'health', 'coupling', 'knowledge'] as const) {
+      const html = renderToStaticMarkup(
+        React.createElement(SelectionView, { ...selectionProps, node: mockFileNode, snapshot: mockSnapshot, initialTab: tab })
+      );
+      expect(count(html, 'title="auth.ts (src/auth.ts)"'), tab).toBe(1);
+      expect(count(html, 'aria-selected="true"'), tab).toBe(1);
+    }
+  });
 
-    // Test Knowledge view mode
-    (globalThis as any).__AUSPEX_VIEW__ = 'knowledge';
-    expect(() => renderToStaticMarkup(React.createElement(App))).not.toThrow();
+  it('leaves Code Health to its own tab', () => {
+    const render = (tab: 'details' | 'health') =>
+      renderToStaticMarkup(
+        React.createElement(SelectionView, { ...selectionProps, node: mockFileNode, snapshot: mockSnapshot, initialTab: tab })
+      );
+    expect(render('health')).toContain('High cyclomatic complexity');
+    expect(render('details')).not.toContain('High cyclomatic complexity');
+  });
 
-    delete (globalThis as any).__AUSPEX_VIEW__;
+  it('shows workspace-wide content or one hint without a selection', () => {
+    const render = (tab: 'details' | 'health' | 'coupling' | 'knowledge') =>
+      renderToStaticMarkup(
+        React.createElement(SelectionView, { ...selectionProps, node: null, snapshot: mockSnapshot, initialTab: tab })
+      );
+    for (const tab of ['details', 'health'] as const) {
+      const html = render(tab);
+      expect(count(html, 'class="empty-hint"'), tab).toBe(1);
+      expect(html).not.toContain('Workspace Code Health');
+    }
+    expect(render('coupling')).not.toContain('class="empty-hint"');
+    expect(render('knowledge')).not.toContain('class="empty-hint"');
+    expect(render('coupling')).not.toContain('title="auth.ts');
+  });
+
+  it('puts the key figure of each aspect on its tab', () => {
+    expect(tabBadge('health', mockFileNode, mockSnapshot)?.text).toBe('8.5');
+    expect(tabBadge('coupling', mockFileNode, mockSnapshot)?.text).toBe('1');
+    expect(tabBadge('knowledge', mockFileNode, mockSnapshot)?.text).toBe('100%');
+    expect(tabBadge('details', mockFileNode, mockSnapshot)).toBeNull();
+    expect(tabBadge('knowledge', null, mockSnapshot)).toBeNull();
+  });
+
+  it('keeps the element header in the panels unless told to hide it', () => {
+    const withHeader = renderToStaticMarkup(React.createElement(CouplingPanel, { node: mockFileNode, snapshot: mockSnapshot, language: 'en' }));
+    const without = renderToStaticMarkup(React.createElement(CouplingPanel, { node: mockFileNode, snapshot: mockSnapshot, language: 'en', hideHeader: true }));
+    expect(count(withHeader, 'title="auth.ts (src/auth.ts)"')).toBe(1);
+    expect(count(without, 'title="auth.ts (src/auth.ts)"')).toBe(0);
   });
 
   it('renders reusable FileHeader component in all variants without error', () => {

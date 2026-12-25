@@ -9,16 +9,9 @@ import { CallsPanel } from './components/CallsPanel';
 import { CallDiagramViewer } from './components/CallDiagramViewer';
 import { KnowledgePanel } from './components/KnowledgePanel';
 import { TopBar } from './components/TopBar';
-import { Icon } from './components/Icon';
 import { WEBVIEW_STRINGS, useLanguage } from './i18n';
-import {
-  mdiInformationOutline,
-  mdiHeartPulse,
-  mdiShieldCheckOutline,
-  mdiAlertCircleOutline,
-  mdiFormatListNumbered,
-  mdiFileCodeOutline,
-} from '@mdi/js';
+import { EmptyHint } from './components/EmptyHint';
+import { SelectionView, isSelectionTab } from './components/SelectionView';
 import type { AnalysisSnapshot, TreeNode, PipelineProgress } from '../../src/analyzer/types';
 import { type TimeframeOption, filterTreeByTimeframe } from './utils/timeframeFilter';
 
@@ -74,9 +67,10 @@ export const App: React.FC = () => {
   const [snapshot, setSnapshot] = useState<AnalysisSnapshot | null>(null);
   const [progress, setProgress] = useState<PipelineProgress | null>(null);
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null);
-  const [viewModeType, setViewModeType] = useState<'main' | 'details' | 'health' | 'coupling' | 'knowledge' | 'calls' | 'callDiagram'>(() => {
+  const [viewModeType, setViewModeType] = useState<'main' | 'selection' | 'details' | 'health' | 'coupling' | 'knowledge' | 'calls' | 'callDiagram'>(() => {
     if (typeof window !== 'undefined') {
       const v = (window as any).__AUSPEX_VIEW__;
+      if (v === 'selection' || window.location.search.includes('view=selection')) return 'selection';
       if (v === 'health' || window.location.search.includes('view=health')) return 'health';
       if (v === 'details' || window.location.search.includes('view=details')) return 'details';
       if (v === 'coupling' || window.location.search.includes('view=coupling')) return 'coupling';
@@ -105,7 +99,7 @@ export const App: React.FC = () => {
       if (!msg) return;
 
       if (msg.type === 'init') {
-        if (msg.view === 'details' || msg.view === 'health' || msg.view === 'coupling' || msg.view === 'knowledge' || msg.view === 'calls') {
+        if (msg.view === 'selection' || msg.view === 'details' || msg.view === 'health' || msg.view === 'coupling' || msg.view === 'knowledge' || msg.view === 'calls') {
           setViewModeType(msg.view);
         }
         if (msg.language && (msg.language === 'de' || msg.language === 'en')) {
@@ -204,6 +198,40 @@ export const App: React.FC = () => {
     return (
       <div className="app-container" style={{ height: '100vh', width: '100%', overflow: 'auto', backgroundColor: 'var(--bg-secondary)' }}>
         <CallsPanel language={language} vscode={vscode} />
+      </div>
+    );
+  }
+
+  if (viewModeType === 'selection') {
+    const selectByPath = (nodePath: string) => {
+      if (!snapshot?.tree) return;
+      const found = findFileInTree(snapshot.tree, nodePath);
+      if (found) {
+        setSelectedNode(found);
+        vscode.postMessage({ type: 'nodeSelected', node: found });
+      }
+    };
+    const savedTab = (vscode.getState() as { tab?: unknown } | undefined)?.tab;
+    return (
+      <div className="app-container" style={{ height: '100vh', width: '100%', overflow: 'hidden', backgroundColor: 'var(--bg-secondary)' }}>
+        <SelectionView
+          node={selectedNode}
+          snapshot={snapshot}
+          language={language}
+          initialTab={isSelectionTab(savedTab) ? savedTab : 'details'}
+          onTabChange={(tab) => vscode.setState({ tab })}
+          onOpenFile={handleOpenFile}
+          onOpenCommitDiff={handleOpenCommitDiff}
+          onOpenExternal={handleOpenExternal}
+          onOpenCallDiagram={(scopePath) => vscode.postMessage({ type: 'openCallDiagram', scopePath })}
+          onSelectNode={selectByPath}
+          onClearSelection={() => {
+            setSelectedNode(null);
+            vscode.postMessage({ type: 'clearSelection' });
+          }}
+          onShowInTreemap={() => vscode.postMessage({ type: 'openTreemap' })}
+          onSaveAuthorAliases={(target, aliases) => vscode.postMessage({ type: 'saveAuthorAliases', target, aliases })}
+        />
       </div>
     );
   }
@@ -311,298 +339,8 @@ export const App: React.FC = () => {
             initialTab={viewModeType === 'health' ? 'health' : 'details'}
             mode={viewModeType === 'health' ? 'health' : 'details'}
           />
-        ) : viewModeType === 'health' ? (
-          <div
-            style={{
-              padding: '8px 10px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-              height: '100%',
-              boxSizing: 'border-box',
-              overflowY: 'auto',
-            }}
-          >
-            {/* Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Icon path={mdiHeartPulse} size={0.8} color="#10b981" />
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
-                Workspace Code Health
-              </span>
-            </div>
-
-            {/* Top KPI Cards */}
-            {(() => {
-              const sysScore = snapshot?.tree?.codeHealth ?? 10.0;
-              const isHealthy = sysScore >= 9.0;
-              const isProblematic = sysScore >= 6.0 && sysScore < 9.0;
-              const color = isHealthy ? '#10b981' : isProblematic ? '#f59e0b' : '#ef4444';
-              const statusLabel = isHealthy ? t.codeHealth.healthy : isProblematic ? t.codeHealth.problematic : t.codeHealth.unhealthy;
-
-              return (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                  <div
-                    style={{
-                      padding: '8px 10px',
-                      borderRadius: 6,
-                      backgroundColor: 'var(--bg-card)',
-                      border: '1px solid var(--border-color)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 2,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 10, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>
-                        Score
-                      </span>
-                      <Icon path={mdiHeartPulse} size={0.65} color={color} />
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                      <span style={{ fontSize: 20, fontWeight: 800, color }}>
-                        {sysScore.toFixed(1)}
-                      </span>
-                      <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>/ 10.0</span>
-                    </div>
-                    <span style={{ fontSize: 9, color: 'var(--text-secondary)', lineHeight: 1.2 }}>
-                      {statusLabel}
-                    </span>
-                  </div>
-
-                  <div
-                    style={{
-                      padding: '8px 10px',
-                      borderRadius: 6,
-                      backgroundColor: 'var(--bg-card)',
-                      border: '1px solid var(--border-color)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 2,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 10, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>
-                        Status
-                      </span>
-                      <Icon
-                        path={isHealthy ? mdiShieldCheckOutline : mdiAlertCircleOutline}
-                        size={0.65}
-                        color={color}
-                      />
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                      <span style={{ fontSize: 15, fontWeight: 800, color }}>
-                        {statusLabel}
-                      </span>
-                    </div>
-                    <span style={{ fontSize: 9, color: 'var(--text-secondary)', lineHeight: 1.2 }}>
-                      Skala 1.0 – 10.0
-                    </span>
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* Hint / Instruction */}
-            <div
-              style={{
-                padding: '12px 14px',
-                borderRadius: 6,
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                fontSize: 11,
-                color: 'var(--text-secondary)',
-                lineHeight: 1.4,
-              }}
-            >
-              <Icon path={mdiHeartPulse} size={0.8} color="#10b981" style={{ flexShrink: 0 }} />
-              <span>{t.codeHealth.noNodeSelectedHealthDesc}</span>
-            </div>
-
-            {/* Health Mode Explanation Card (at the bottom) */}
-            <div
-              style={{
-                marginTop: 'auto',
-                padding: '10px 12px',
-                borderRadius: 6,
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 4,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Icon path={mdiInformationOutline} size={0.7} color="var(--accent-color)" />
-                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {t.codeHealth.explanationTitle}
-                </span>
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                <span>{t.codeHealth.explanationText}</span>
-              </div>
-              <div
-                style={{
-                  marginTop: 2,
-                  fontSize: 10,
-                  color: 'var(--text-secondary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  borderTop: '1px solid var(--border-color)',
-                  paddingTop: 4,
-                }}
-              >
-                <Icon path={mdiInformationOutline} size={0.55} color="var(--text-secondary)" />
-                <span><strong>{t.codeHealth.recommendation}:</strong> {t.codeHealth.recommendationText}</span>
-              </div>
-            </div>
-          </div>
         ) : (
-          <div
-            style={{
-              padding: '8px 10px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-              height: '100%',
-              boxSizing: 'border-box',
-              overflowY: 'auto',
-            }}
-          >
-            {/* Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Icon path={mdiInformationOutline} size={0.8} color="var(--accent-color)" />
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
-                {language === 'de' ? 'Workspace-Übersicht' : 'Workspace Overview'}
-              </span>
-            </div>
-
-            {/* Top KPI Cards */}
-            {snapshot && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                <div
-                  style={{
-                    padding: '8px 10px',
-                    borderRadius: 6,
-                    backgroundColor: 'var(--bg-card)',
-                    border: '1px solid var(--border-color)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2,
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: 10, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>
-                      {t.metrics.loc}
-                    </span>
-                    <Icon path={mdiFormatListNumbered} size={0.65} color="var(--accent-color)" />
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                    <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)' }}>
-                      {(snapshot.totalLoc || 0).toLocaleString(language === 'de' ? 'de-DE' : 'en-US')}
-                    </span>
-                    <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>LOC</span>
-                  </div>
-                  <span style={{ fontSize: 9, color: 'var(--text-secondary)', lineHeight: 1.2 }}>
-                    Gesamter Code
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    padding: '8px 10px',
-                    borderRadius: 6,
-                    backgroundColor: 'var(--bg-card)',
-                    border: '1px solid var(--border-color)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2,
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: 10, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>
-                      Dateien
-                    </span>
-                    <Icon path={mdiFileCodeOutline} size={0.65} color="var(--accent-color)" />
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                    <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)' }}>
-                      {snapshot.totalFiles || 0}
-                    </span>
-                    <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Dateien</span>
-                  </div>
-                  <span style={{ fontSize: 9, color: 'var(--text-secondary)', lineHeight: 1.2 }}>
-                    Im Projekt erfasst
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Hint / Instruction */}
-            <div
-              style={{
-                padding: '12px 14px',
-                borderRadius: 6,
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                fontSize: 11,
-                color: 'var(--text-secondary)',
-                lineHeight: 1.4,
-              }}
-            >
-              <Icon path={mdiInformationOutline} size={0.8} color="var(--accent-color)" style={{ flexShrink: 0 }} />
-              <div>
-                <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 2 }}>{t.noNodeSelectedTitle}</div>
-                <div>{t.noNodeSelectedDesc}</div>
-              </div>
-            </div>
-
-            {/* Details Mode Explanation Card (at the bottom) */}
-            <div
-              style={{
-                marginTop: 'auto',
-                padding: '10px 12px',
-                borderRadius: 6,
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 4,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Icon path={mdiInformationOutline} size={0.7} color="var(--accent-color)" />
-                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {t.detailsExplanationTitle}
-                </span>
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                <span>{t.detailsExplanationText}</span>
-              </div>
-              <div
-                style={{
-                  marginTop: 2,
-                  fontSize: 10,
-                  color: 'var(--text-secondary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  borderTop: '1px solid var(--border-color)',
-                  paddingTop: 4,
-                }}
-              >
-                <Icon path={mdiInformationOutline} size={0.55} color="var(--text-secondary)" />
-                <span><strong>{t.codeHealth.recommendation}:</strong> {t.detailsRecommendationText}</span>
-              </div>
-            </div>
-          </div>
+          <EmptyHint text={viewModeType === 'health' ? t.codeHealth.noNodeSelectedHealthDesc : t.noNodeSelectedDesc} />
         )}
       </div>
     );

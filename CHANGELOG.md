@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Sidebar restructured into three views (breaking)**:
+  - The seven sidebar views are replaced by **Workspace**, **Selection** and **Calls**. The view ids `auspex.overviewView`, `auspex.sidebarView`, `auspex.detailsView`, `auspex.healthView`, `auspex.couplingView` and `auspex.knowledgeView` are gone; a layout arranged for them is not carried over.
+  - **Workspace** combines the analysis scope, compact key figures and the hotspot list. Hotspots are one-line rows with rank, churn bar and Code Health; the churn bar is red only from 50 % churn.
+  - **Selection** shows the selected element once, then the tabs Details, Health, Coupling and Knowledge with the key figure on each tab. Clearing the selection or picking a coupled file now applies to the whole sidebar.
+  - View titles no longer repeat "Auspex", collapsed views state their content in the title line, and each title-bar action appears in one view only.
+  - Views without a selection show one hint instead of key-figure and explanation cards.
+  - The Code Health CodeLens opens the Health tab.
+- **Dependencies**: `simple-git` 4 and current build and test tools fix the known vulnerabilities `npm audit` reported for the extension. Git now runs without the `GIT_*`, `EDITOR` and `PAGER` environment variables VS Code was started with.
+
+### Fixed
+- **Coupling graph**: opening it with German as the language no longer crashes the view.
+- **Treemap**: selecting a file highlights the files coupled to it again, with their coupling percentage.
+- **Treemap texts**: the Code Health legend names the middle range and gives the ranges that match the colors (healthy from 9), and the German tooltip no longer shows "undefined" for files with several coupling partners.
+
 ---
 
 ## [1.9.0] - 2026-11-20

@@ -8,7 +8,7 @@ let mockCodeLensConfig = {
 vi.mock('vscode', () => {
   let changeListener: (() => void) | null = null;
   return {
-    EventEmitter: vi.fn().mockImplementation(() => {
+    EventEmitter: vi.fn().mockImplementation(function () {
       return {
         event: vi.fn((listener: any) => {
           changeListener = listener;
@@ -19,14 +19,18 @@ vi.mock('vscode', () => {
         dispose: vi.fn(),
       };
     }),
-    Range: vi.fn().mockImplementation((startLine, startChar, endLine, endChar) => ({
-      start: { line: startLine, character: startChar },
-      end: { line: endLine, character: endChar },
-    })),
-    CodeLens: vi.fn().mockImplementation((range, command) => ({
-      range,
-      command,
-    })),
+    Range: vi.fn().mockImplementation(function (startLine, startChar, endLine, endChar) {
+      return {
+        start: { line: startLine, character: startChar },
+        end: { line: endLine, character: endChar },
+      };
+    }),
+    CodeLens: vi.fn().mockImplementation(function (range, command) {
+      return {
+        range,
+        command,
+      };
+    }),
     workspace: {
       getConfiguration: vi.fn((section: string) => ({
         get: vi.fn((key: string, defVal: any) => {
@@ -43,6 +47,7 @@ import { HealthCodeLensProvider } from '../src/editor/HealthCodeLensProvider';
 import { JavaScriptExtractor } from '../src/analyzer/extractors/JavaScriptExtractor';
 import { CodeHealthAnalyzer } from '../src/analyzer/codeHealth';
 import { TreeAggregator } from '../src/analyzer/treeAggregator';
+import { treeNode } from './fixtures';
 
 describe('HealthCodeLensProvider', () => {
   let provider: HealthCodeLensProvider;
@@ -179,6 +184,8 @@ describe('HealthCodeLensProvider', () => {
     expect(lenses[0].command?.title).toContain('$(heart)');
     expect(lenses[0].command?.title).toContain('Health:\u00A09.5/10');
     expect(lenses[0].command?.title).not.toContain('Biomarker');
+    expect(lenses[0].command?.command).toBe('auspex.focusDetailsView');
+    expect(lenses[0].command?.arguments).toEqual(['health']);
 
     // 2. Critical method (calculateComplex: 5.4)
     expect(lenses[1].range.start.line).toBe(19); // line 20 - 1
@@ -257,7 +264,7 @@ describe('HealthCodeLensProvider', () => {
     expect(lenses[0].range.start.line).toBe(4);
 
     // Dynamic update moves add to line 12 (e.g. after user inserted lines above)
-    const updatedNode: TreeNode = {
+    const updatedNode = treeNode({
       name: 'calc.ts',
       path: 'src/calc.ts',
       type: 'file',
@@ -276,7 +283,7 @@ describe('HealthCodeLensProvider', () => {
           codeHealth: 9.5,
         },
       ],
-    };
+    });
 
     provider.setFileNode('src/calc.ts', updatedNode);
     lenses = provider.provideCodeLenses(doc, {} as any);
@@ -337,7 +344,10 @@ describe('HealthCodeLensProvider', () => {
         new Map()
       ).tree;
     };
-    const doc = { uri: { scheme: 'file', fsPath: '/workspace/src/cart.js' }, lineCount: lines.length } as any;
+    const doc = {
+      uri: { scheme: 'file', fsPath: '/workspace/src/cart.js' },
+      lineCount: lines.length,
+    } as any;
 
     it('shows caller and callee counts above known functions and opens the Calls view', () => {
       const lookup = vi.fn((file: string, start: number) =>
@@ -354,17 +364,25 @@ describe('HealthCodeLensProvider', () => {
     });
 
     it('adds an "In diagram" lens that opens a focused call diagram', () => {
-      const callProvider = new HealthCodeLensProvider('/workspace', () => ({ callers: 1, callees: 0 }));
+      const callProvider = new HealthCodeLensProvider('/workspace', () => ({
+        callers: 1,
+        callees: 0,
+      }));
       callProvider.updateTree(buildTree());
       const lenses = callProvider.provideCodeLenses(doc, {} as any) as any[];
       const diagramLens = lenses.find((l) => l.command.command === 'auspex.openCallDiagram');
       expect(diagramLens.command.title).toBe('In diagram');
-      expect(diagramLens.command.arguments).toEqual([{ focus: { file: 'src/cart.js', startLine: 2 } }]);
+      expect(diagramLens.command.arguments).toEqual([
+        { focus: { file: 'src/cart.js', startLine: 2 } },
+      ]);
     });
 
     it('shows no call count lens when CodeLens is disabled', () => {
       mockCodeLensConfig.enabled = false;
-      const callProvider = new HealthCodeLensProvider('/workspace', () => ({ callers: 1, callees: 1 }));
+      const callProvider = new HealthCodeLensProvider('/workspace', () => ({
+        callers: 1,
+        callees: 1,
+      }));
       callProvider.updateTree(buildTree());
       expect(callProvider.provideCodeLenses(doc, {} as any)).toEqual([]);
     });
