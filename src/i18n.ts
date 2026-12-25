@@ -90,12 +90,8 @@ export const EXT_STRINGS = {
     editorHealthEnabled: 'Auspex: Code Health im Editor aktiviert.',
     editorHealthDisabled: 'Auspex: Code Health im Editor deaktiviert.',
     viewTitles: {
-      overview: 'Übersicht',
-      hotspots: 'Hotspots',
-      details: 'Details',
-      health: 'Health',
-      coupling: 'Kopplung',
-      knowledge: 'Wissen',
+      workspace: 'Workspace',
+      selection: 'Auswahl',
       calls: 'Aufrufe',
     },
     authorAliasesSaved: (count: number) =>
@@ -183,12 +179,8 @@ export const EXT_STRINGS = {
     noWorktreeChanges: 'No uncommitted worktree changes detected.',
     worktreeActive: 'Worktree changes active',
     viewTitles: {
-      overview: 'Overview',
-      hotspots: 'Hotspots',
-      details: 'Details',
-      health: 'Health',
-      coupling: 'Coupling',
-      knowledge: 'Knowledge',
+      workspace: 'Workspace',
+      selection: 'Selection',
       calls: 'Calls',
     },
     authorAliasesSaved: (count: number) =>

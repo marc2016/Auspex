@@ -22,6 +22,8 @@ interface Props {
   onOpenFile?: (filePath: string, startLine?: number, endLine?: number) => void;
   onSelectNode?: (nodePath: string) => void;
   onClearSelection?: () => void;
+  /** Skip the element header when a surrounding view already shows it. */
+  hideHeader?: boolean;
   onShowInGraph?: (filePath?: string) => void;
 }
 
@@ -54,6 +56,7 @@ export const CouplingPanel: React.FC<Props> = ({
   onOpenFile,
   onSelectNode,
   onClearSelection,
+  hideHeader = false,
   onShowInGraph,
 }) => {
   const t = WEBVIEW_STRINGS[language];
@@ -95,7 +98,7 @@ export const CouplingPanel: React.FC<Props> = ({
       }}
     >
       {/* 1. File / Component Indicator & Actions Bar */}
-      {isFileMode && node && (
+      {isFileMode && node && !hideHeader && (
         <FileHeader
           node={node}
           filePath={targetFilePath}

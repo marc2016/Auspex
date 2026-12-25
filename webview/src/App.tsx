@@ -11,6 +11,7 @@ import { KnowledgePanel } from './components/KnowledgePanel';
 import { TopBar } from './components/TopBar';
 import { WEBVIEW_STRINGS, useLanguage } from './i18n';
 import { EmptyHint } from './components/EmptyHint';
+import { SelectionView, isSelectionTab } from './components/SelectionView';
 import type { AnalysisSnapshot, TreeNode, PipelineProgress } from '../../src/analyzer/types';
 import { type TimeframeOption, filterTreeByTimeframe } from './utils/timeframeFilter';
 
@@ -66,9 +67,10 @@ export const App: React.FC = () => {
   const [snapshot, setSnapshot] = useState<AnalysisSnapshot | null>(null);
   const [progress, setProgress] = useState<PipelineProgress | null>(null);
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null);
-  const [viewModeType, setViewModeType] = useState<'main' | 'details' | 'health' | 'coupling' | 'knowledge' | 'calls' | 'callDiagram'>(() => {
+  const [viewModeType, setViewModeType] = useState<'main' | 'selection' | 'details' | 'health' | 'coupling' | 'knowledge' | 'calls' | 'callDiagram'>(() => {
     if (typeof window !== 'undefined') {
       const v = (window as any).__AUSPEX_VIEW__;
+      if (v === 'selection' || window.location.search.includes('view=selection')) return 'selection';
       if (v === 'health' || window.location.search.includes('view=health')) return 'health';
       if (v === 'details' || window.location.search.includes('view=details')) return 'details';
       if (v === 'coupling' || window.location.search.includes('view=coupling')) return 'coupling';
@@ -97,7 +99,7 @@ export const App: React.FC = () => {
       if (!msg) return;
 
       if (msg.type === 'init') {
-        if (msg.view === 'details' || msg.view === 'health' || msg.view === 'coupling' || msg.view === 'knowledge' || msg.view === 'calls') {
+        if (msg.view === 'selection' || msg.view === 'details' || msg.view === 'health' || msg.view === 'coupling' || msg.view === 'knowledge' || msg.view === 'calls') {
           setViewModeType(msg.view);
         }
         if (msg.language && (msg.language === 'de' || msg.language === 'en')) {
@@ -196,6 +198,40 @@ export const App: React.FC = () => {
     return (
       <div className="app-container" style={{ height: '100vh', width: '100%', overflow: 'auto', backgroundColor: 'var(--bg-secondary)' }}>
         <CallsPanel language={language} vscode={vscode} />
+      </div>
+    );
+  }
+
+  if (viewModeType === 'selection') {
+    const selectByPath = (nodePath: string) => {
+      if (!snapshot?.tree) return;
+      const found = findFileInTree(snapshot.tree, nodePath);
+      if (found) {
+        setSelectedNode(found);
+        vscode.postMessage({ type: 'nodeSelected', node: found });
+      }
+    };
+    const savedTab = (vscode.getState() as { tab?: unknown } | undefined)?.tab;
+    return (
+      <div className="app-container" style={{ height: '100vh', width: '100%', overflow: 'hidden', backgroundColor: 'var(--bg-secondary)' }}>
+        <SelectionView
+          node={selectedNode}
+          snapshot={snapshot}
+          language={language}
+          initialTab={isSelectionTab(savedTab) ? savedTab : 'details'}
+          onTabChange={(tab) => vscode.setState({ tab })}
+          onOpenFile={handleOpenFile}
+          onOpenCommitDiff={handleOpenCommitDiff}
+          onOpenExternal={handleOpenExternal}
+          onOpenCallDiagram={(scopePath) => vscode.postMessage({ type: 'openCallDiagram', scopePath })}
+          onSelectNode={selectByPath}
+          onClearSelection={() => {
+            setSelectedNode(null);
+            vscode.postMessage({ type: 'clearSelection' });
+          }}
+          onShowInTreemap={() => vscode.postMessage({ type: 'openTreemap' })}
+          onSaveAuthorAliases={(target, aliases) => vscode.postMessage({ type: 'saveAuthorAliases', target, aliases })}
+        />
       </div>
     );
   }

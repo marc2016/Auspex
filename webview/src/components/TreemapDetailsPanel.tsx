@@ -76,6 +76,10 @@ interface Props {
   isSidebarView?: boolean;
   initialTab?: 'details' | 'hotspots' | 'health' | 'all';
   mode?: 'details' | 'hotspots' | 'health' | 'all';
+  /** Skip the element header when a surrounding view already shows it. */
+  hideHeader?: boolean;
+  /** In `details` mode, leave Code Health to a separate place (the Health tab). */
+  detailsWithoutHealth?: boolean;
 }
 
 const getAuthorColor = (name: string) => {
@@ -110,6 +114,8 @@ export const TreemapDetailsPanel: React.FC<Props> = ({
   isSidebarView = false,
   initialTab,
   mode = 'all',
+  hideHeader = false,
+  detailsWithoutHealth = false,
 }) => {
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [hotspotsOpen, setHotspotsOpen] = useState(true);
@@ -120,7 +126,7 @@ export const TreemapDetailsPanel: React.FC<Props> = ({
 
   const showDetails = mode === 'all' || mode === 'details';
   const showHotspots = mode === 'all' || mode === 'hotspots';
-  const showHealth = mode === 'all' || mode === 'health' || mode === 'details';
+  const showHealth = mode === 'all' || mode === 'health' || (mode === 'details' && !detailsWithoutHealth);
 
   React.useEffect(() => {
     if (initialTab === 'health') {
@@ -1316,14 +1322,16 @@ export const TreemapDetailsPanel: React.FC<Props> = ({
       }}
     >
       {/* Single-line File Indicator */}
-      <FileHeader
-        node={node}
-        filePath={targetFilePath}
-        onOpenFile={onOpenFile}
-        onClearSelection={onClose}
-        language={language}
-        style={{ padding: '2px 0 6px 0', flexShrink: 0 }}
-      />
+      {!hideHeader && (
+        <FileHeader
+          node={node}
+          filePath={targetFilePath}
+          onOpenFile={onOpenFile}
+          onClearSelection={onClose}
+          language={language}
+          style={{ padding: '2px 0 6px 0', flexShrink: 0 }}
+        />
+      )}
 
       {onOpenCallDiagram && node.type === 'folder' && (
         <button

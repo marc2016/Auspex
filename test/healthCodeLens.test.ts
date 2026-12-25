@@ -179,6 +179,8 @@ describe('HealthCodeLensProvider', () => {
     expect(lenses[0].command?.title).toContain('$(heart)');
     expect(lenses[0].command?.title).toContain('Health:\u00A09.5/10');
     expect(lenses[0].command?.title).not.toContain('Biomarker');
+    expect(lenses[0].command?.command).toBe('auspex.focusDetailsView');
+    expect(lenses[0].command?.arguments).toEqual(['health']);
 
     // 2. Critical method (calculateComplex: 5.4)
     expect(lenses[1].range.start.line).toBe(19); // line 20 - 1

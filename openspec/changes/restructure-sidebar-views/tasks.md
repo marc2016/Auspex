@@ -12,26 +12,26 @@
 
 ## 2. Step 2: Workspace view
 
-- [ ] 2.1 Create `WorkspaceViewProvider` (`auspex.workspaceView`) from `OverviewProvider` and `SidebarProvider`: scope card, compact figures, dense hotspot list, messages `setScope`, `rescan`, `openTreemap`, `openHelp`, `openFile`; verify with a new `test/workspaceViewProvider.test.ts` covering scope change, hotspot click and the pre-scan hint
-- [ ] 2.2 Remove `OverviewProvider`, `SidebarProvider` and their tests, moving `renderFileHeaderHtml` users to the new provider or deleting it if unused; verify `npx tsc --noEmit` reports no dangling imports
+- [x] 2.1 Create `WorkspaceViewProvider` (`auspex.workspaceView`) from `OverviewProvider` and `SidebarProvider`: scope card, compact figures, dense hotspot list, messages `setScope`, `rescan`, `openTreemap`, `openHelp`, `openFile`; verify with a new `test/workspaceViewProvider.test.ts` covering scope change, hotspot click and the pre-scan hint
+- [x] 2.2 Remove `OverviewProvider`, `SidebarProvider` and their tests, moving `renderFileHeaderHtml` users to the new provider or deleting it if unused; verify `npx tsc --noEmit` reports no dangling imports
 
 ## 3. Step 2: Selection view
 
-- [ ] 3.1 Add a `hideHeader` prop to `TreemapDetailsPanel`, `CouplingPanel` and `KnowledgePanel`; verify with `test/panelsRender.test.ts` that the file name renders once with the prop and that the treemap side panel is unchanged without it
-- [ ] 3.2 Add the `SelectionView` component (header with four key figures, tab bar with counters, active panel, tab kept in webview state, `tab:set` message) and the `selection` mode in `App.tsx`; verify with render tests for a selected file, for no selection on each tab, and for tab switching
-- [ ] 3.3 Create `SelectionViewProvider` (`auspex.selectionView`) handling the union of the four providers' messages and setting the description; verify with a new `test/selectionViewProvider.test.ts` covering `ready`, selection change, `clearSelection`, `saveAuthorAliases` and `revealTab`
-- [ ] 3.4 Remove `DetailsViewProvider`, `HealthViewProvider`, `CouplingViewProvider`, `KnowledgeViewProvider` and their tests; verify `npx tsc --noEmit` passes
+- [x] 3.1 Add a `hideHeader` prop to `TreemapDetailsPanel`, `CouplingPanel` and `KnowledgePanel`; verify with `test/panelsRender.test.ts` that the file name renders once with the prop and that the treemap side panel is unchanged without it
+- [x] 3.2 Add the `SelectionView` component (header, tab bar with key figures, active panel, tab kept in webview state, `tab:set` message) and the `selection` mode in `App.tsx`; verify with render tests for a selected file, for no selection on each tab, and for tab switching
+- [x] 3.3 Create `SelectionViewProvider` (`auspex.selectionView`) handling the union of the four providers' messages and setting the description; verify with a new `test/selectionViewProvider.test.ts` covering `ready`, selection change, `clearSelection`, `saveAuthorAliases` and `revealTab`
+- [x] 3.4 Remove `DetailsViewProvider`, `HealthViewProvider`, `CouplingViewProvider`, `KnowledgeViewProvider` and their tests; verify `npx tsc --noEmit` passes
 
 ## 4. Step 2: wiring and manifest
 
-- [ ] 4.1 Contribute the three views in `package.json` with titles in both `package.nls` files, and reduce the `view/title` menus so each action appears once; verify by a test that reads the manifest and asserts three views and no duplicated `view/title` command per view
-- [ ] 4.2 Register the two new providers in `src/extension.ts`, distribute snapshot and selection to them, let `auspex.focusDetailsView` reveal the Selection view with an optional tab, and pass `health` from the Code Health CodeLens; verify with `test/healthCodeLens.test.ts` and `npx tsc --noEmit`
-- [ ] 4.3 Update `README.md` (views section) and add the change, marked breaking, to `CHANGELOG.md`; verify the README names exactly the three views
+- [x] 4.1 Contribute the three views in `package.json` with titles in both `package.nls` files, and reduce the `view/title` menus so each action appears once; verify by a test that reads the manifest and asserts three views and no duplicated `view/title` command per view
+- [x] 4.2 Register the two new providers in `src/extension.ts`, distribute snapshot and selection to them, let `auspex.focusDetailsView` reveal the Selection view with an optional tab, and pass `health` from the Code Health CodeLens; verify with `test/healthCodeLens.test.ts` and `npx tsc --noEmit`
+- [x] 4.3 Update `README.md` (views section) and add the change, marked breaking, to `CHANGELOG.md`; verify the README names exactly the three views
 
 ## 5. Integration
 
-- [ ] 5.1 Run `npm test` and `npm run build`; verify both succeed
-- [ ] 5.2 Render the three views with the analysis of this repository, with and without a selection, and verify against the step 2 mockups that the file header appears once and all four tabs show content
+- [x] 5.1 Run `npm test` and `npm run build`; verify both succeed
+- [x] 5.2 Render the three views with the analysis of this repository, with and without a selection, and verify against the step 2 mockups that the file header appears once and all four tabs show content
 
 ## Workflow follow-up
 

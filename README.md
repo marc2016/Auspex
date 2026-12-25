@@ -171,6 +171,18 @@ Switch sizing and coloring dimensions dynamically in the top bar:
 2. Click the **Auspex** icon in the Activity Bar on the left.
 3. Click **Auspex: Open Hotspot Treemap** or use the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`).
 
+### The Sidebar
+
+The Auspex sidebar has three views:
+
+| View | Shows |
+|---|---|
+| **Workspace** | The analysis scope (all, worktree, timeframe), the overall Code Health, the totals for LOC, files, commits and authors, and the hotspot list with churn and Code Health per file. |
+| **Selection** | The selected file, class or function once at the top, then the tabs **Details**, **Health**, **Coupling** and **Knowledge**. Each tab label carries its key figure. Without a selection, Coupling and Knowledge show their workspace-wide content. |
+| **Calls** | Incoming and outgoing calls of the selected function. |
+
+A collapsed view states its content in its title line, for example `extension.ts · 1.0` on Selection.
+
 ---
 
 ## ⌨️ Commands
@@ -181,7 +193,7 @@ Auspex contributes the following commands to the VS Code Command Palette:
 |---|---|---|
 | `Auspex: Open Hotspot Treemap` | `auspex.openTreemap` | Opens the interactive full-screen Treemap tab. |
 | `Auspex: Rescan Workspace` | `auspex.rescan` | Triggers a fresh analysis of AST and Git history. |
-| `Auspex: Focus Details View` | `auspex.focusDetailsView` | Reveals the Auspex sidebar details panel. |
+| `Auspex: Focus Details View` | `auspex.focusDetailsView` | Reveals the Selection view in the Auspex sidebar. |
 | `Auspex: Open Call Diagram` | `auspex.openCallDiagram` | Opens a call diagram editor tab for the workspace (or a folder). |
 | `Auspex: Show Calls in Diagram` | `auspex.focusInCallDiagram` | Opens a call diagram focused on the function at the cursor (also in the editor context menu). |
 | `Auspex: Show Calls` | `auspex.showCalls` | Shows a function in the Calls view (used by the call count CodeLens). |

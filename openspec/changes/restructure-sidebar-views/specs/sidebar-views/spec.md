@@ -48,12 +48,17 @@ Each hotspot SHALL occupy one line showing its rank, file name, a churn bar and 
 - **THEN** its churn bar is not drawn in the alarm colour
 
 ### Requirement: Selection view with tabs
-The Selection view SHALL show the selected element once at the top, with its name, path and key figures, followed by the tabs Details, Health, Coupling and Knowledge. Each tab SHALL show what the former view of that name showed for the selection, without repeating the element header.
+The Selection view SHALL show the selected element once at the top, with its name and path, followed by the tabs Details, Health, Coupling and Knowledge. Each tab SHALL show that aspect of the selection without repeating the element header, and its label SHALL carry the aspect's key figure where one exists.
 
 #### Scenario: File selected
 - **GIVEN** the user selects `src/extension.ts`
 - **WHEN** the Selection view is visible
 - **THEN** the header names `extension.ts` exactly once and the four tabs are offered
+
+#### Scenario: Key figures on the tabs
+- **GIVEN** a selected file with Code Health 1.0, 15 coupled files and a main author share of 94 %
+- **WHEN** the Selection view is visible
+- **THEN** the tab labels read Health 1.0, Coupling 15 and Knowledge 94%
 
 #### Scenario: Switching tabs
 - **WHEN** the user switches from Details to Coupling

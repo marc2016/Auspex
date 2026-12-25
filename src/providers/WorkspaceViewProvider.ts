@@ -1,38 +1,39 @@
 import * as vscode from 'vscode';
 import type { AnalysisSnapshot, AuspexScope } from '../analyzer/types';
 import { resolveLanguage, EXT_STRINGS } from '../i18n';
-import { renderFiguresHtml, WORKSPACE_FRAGMENT_CSS } from './workspaceHtml';
+import { renderFiguresHtml, renderHotspotListHtml, HOTSPOT_LIST_SCRIPT, WORKSPACE_FRAGMENT_CSS } from './workspaceHtml';
+import { openFileInEditor } from '../utils/navigation';
 import { workspaceDescription } from './viewDescriptions';
 
-const MDI_TELESCOPE = 'M21.9,8.9L20.2,9.9L16.2,3L17.9,2L21.9,8.9M9.8,7.9L12.8,13.1L18.9,9.6L15.9,4.4L9.8,7.9M11.4,12.7L9.4,9.2L5.1,11.7L7.1,15.2L11.4,12.7M2.1,14.6L3.1,16.3L5.7,14.8L4.7,13.1L2.1,14.6M12.1,14L11.8,13.6L7.5,16.1L7.8,16.5C8,16.8 8.3,17.1 8.6,17.3L7,22H9L10.4,17.7H10.5L12,22H14L12.1,16.4C12.6,15.7 12.6,14.8 12.1,14Z';
 const MDI_REFRESH = 'M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z';
-const MDI_HELP_CIRCLE = 'M12 2A10 10 0 0 0 2 12A10 10 0 0 0 12 22A10 10 0 0 0 22 12A10 10 0 0 0 12 2M12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20M12 6A4 4 0 0 0 8 10H10A2 2 0 0 1 12 8A2 2 0 0 1 14 10C14 12 11 11.75 11 15H13C13 12.75 16 12.5 16 10A4 4 0 0 0 12 6Z';
-const MDI_HEART_PULSE = 'M12 4.5C7 4.5 2.73 7.61 1 12C2.73 16.39 7 19.5 12 19.5C17 19.5 21.27 16.39 23 12C21.27 7.61 17 4.5 12 4.5ZM12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17Z';
-const MDI_HEART_BEAT = 'M4.5,10.5C3.67,10.5 3,11.17 3,12C3,12.83 3.67,13.5 4.5,13.5H7.2L8.8,9.5L11.5,16.5L14,8L15.6,13.5H19.5C20.33,13.5 21,12.83 21,12C21,11.17 20.33,10.5 19.5,10.5H16.8L15.2,14.5L12.5,7.5L10,16L8.4,10.5H4.5Z';
-const MDI_FIRE = 'M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2M14.5 17.5C14.22 17.74 13.76 18 13.4 18.1C12.28 18.5 11.16 17.94 10.5 17.28C11.69 17 12.4 16.12 12.61 15.23C12.78 14.43 12.46 13.77 12.33 13C12.21 12.26 12.23 11.63 12.5 10.94C12.69 11.32 12.89 11.7 13.13 12C13.9 13 15.11 13.44 15.37 14.8C15.41 14.94 15.43 15.08 15.43 15.23C15.46 16.05 15.1 16.95 14.5 17.5H14.5Z';
 const MDI_FILTER = 'M14,12V19.88C14.04,20.18 13.94,20.5 13.71,20.71C13.32,21.1 12.69,21.1 12.3,20.71L10.29,18.7C10.06,18.47 9.96,18.16 10,17.87V12H9.97L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L14.03,12H14Z';
 
 function renderMdiSvg(pathData: string, size = 16, color = 'currentColor'): string {
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="vertical-align: middle; fill: ${color}; display: inline-block;"><path d="${pathData}"/></svg>`;
 }
 
-export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
-  public static readonly viewType = 'auspex.overviewView';
+/** Sidebar view "Workspace": analysis scope, key figures and the hotspot list. */
+export class AuspexWorkspaceViewProvider implements vscode.WebviewViewProvider {
+  public static readonly viewType = 'auspex.workspaceView';
 
   private _view?: vscode.WebviewView;
   private _currentSnapshot: AnalysisSnapshot | null = null;
   private _currentScope: AuspexScope = { mode: 'all' };
+  private _selectedPath: string | undefined;
+  private readonly _workspacePath: string;
   private _onOpenTreemap: () => void;
   private _onRescan: () => Promise<void>;
   private _onOpenHelp?: () => void;
   private _onScopeChange?: (scope: AuspexScope) => Promise<void>;
 
   constructor(
+    workspacePath: string,
     onOpenTreemap: () => void,
     onRescan: () => Promise<void>,
     onOpenHelp?: () => void,
     onScopeChange?: (scope: AuspexScope) => Promise<void>
   ) {
+    this._workspacePath = workspacePath;
     this._onOpenTreemap = onOpenTreemap;
     this._onRescan = onRescan;
     this._onOpenHelp = onOpenHelp;
@@ -50,6 +51,16 @@ export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
     } else if (snapshot.scope) {
       this._currentScope = snapshot.scope;
     }
+    if (this._view) {
+      this._view.webview.html = this._getHtmlForWebview();
+    }
+  }
+
+  /** Marks the hotspot row of the selected element (or none). */
+  public setSelectedNode(node: { path?: string } | null): void {
+    const next = node?.path;
+    if (next === this._selectedPath) return;
+    this._selectedPath = next;
     if (this._view) {
       this._view.webview.html = this._getHtmlForWebview();
     }
@@ -86,6 +97,11 @@ export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
         case 'openHelp':
           this._onOpenHelp?.();
           break;
+        case 'openFile':
+          if (data.filePath) {
+            await openFileInEditor(this._workspacePath, data.filePath);
+          }
+          break;
         case 'setScope':
           this._currentScope = data.scope;
           if (this._onScopeChange) {
@@ -110,23 +126,6 @@ export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
 
     const lang = resolveLanguage();
     const t = EXT_STRINGS[lang];
-
-    const totalLocFormatted = s ? s.totalLoc.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US') : '-';
-    const totalFiles = s ? s.totalFiles : '-';
-    const totalCommits = s?.tree?.commitCount !== undefined ? s.tree.commitCount.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US') : '-';
-    const contributorsCount = s?.tree?.contributors ? s.tree.contributors.length : 0;
-    const hotspotsCount = s ? s.hotspots.length : 0;
-
-    // Overall Code Health calculation
-    const rawHealth = s?.tree?.codeHealth;
-    const hasHealth = typeof rawHealth === 'number';
-    const healthScore = hasHealth ? rawHealth : 10.0;
-    const isHealthy = healthScore >= 9.0;
-    const isProblematic = healthScore >= 6.0 && healthScore < 9.0;
-    const healthColor = isHealthy ? '#10b981' : isProblematic ? '#f59e0b' : '#ef4444';
-    const healthBg = isHealthy ? 'rgba(16, 185, 129, 0.12)' : isProblematic ? 'rgba(245, 158, 11, 0.12)' : 'rgba(239, 68, 68, 0.12)';
-    const healthLabel = isHealthy ? t.healthy : isProblematic ? t.problematic : t.unhealthy;
-    const healthPercent = Math.min(100, Math.max(10, Math.round((healthScore / 10.0) * 100)));
 
     let scopeBadgeLabel = t.scopeAll;
     if (mode === 'worktree') {
@@ -223,6 +222,7 @@ export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
       ? `
         ${scopeControlHtml}
         ${statsContentHtml}
+        ${isWorktreeEmpty ? '' : renderHotspotListHtml(s, this._selectedPath, t)}
       `
       : `
         <div class="actions">
@@ -479,6 +479,7 @@ export class AuspexOverviewProvider implements vscode.WebviewViewProvider {
         ${contentHtml}
         <script>
           const vscode = acquireVsCodeApi();
+          ${HOTSPOT_LIST_SCRIPT}
 
           function selectMode(targetMode) {
             if (targetMode === 'all') {
