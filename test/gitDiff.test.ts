@@ -91,6 +91,19 @@ describe('gitDiff', () => {
       expect(mockGitShow).toHaveBeenCalledWith(['c1a2b3c:src/file.ts']);
     });
 
+    it.each(['--option', '-p', 'HEAD', 'main', 'c1a2b3c\n--option'])(
+      'returns an empty string without calling Git for the ref %j',
+      async (ref) => {
+        const uri = {
+          path: '/src/file.ts',
+          query: `ref=${encodeURIComponent(ref)}&ws=/workspace`,
+        } as vscode.Uri;
+
+        expect(await provider.provideTextDocumentContent(uri)).toBe('');
+        expect(mockGitShow).not.toHaveBeenCalled();
+      }
+    );
+
     it('handles git show errors gracefully by returning empty string', async () => {
       mockGitShow.mockRejectedValueOnce(new Error('fatal: Path not found'));
 
@@ -105,6 +118,17 @@ describe('gitDiff', () => {
   });
 
   describe('openCommitDiffInEditor', () => {
+    it.each([
+      ['--option', undefined],
+      ['c1a2b3c', '--option'],
+    ])('refuses commits that are no hashes (%s, %s)', async (commit, base) => {
+      await openCommitDiffInEditor('/workspace', commit, 'src/file.ts', base);
+
+      expect(mockGitRaw).not.toHaveBeenCalled();
+      expect(vscode.commands.executeCommand).not.toHaveBeenCalled();
+      expect(vscode.window.showErrorMessage).toHaveBeenCalled();
+    });
+
     it('opens diff editor with parent and commit URIs for a file', async () => {
       // diff-tree output
       mockGitRaw.mockImplementation((args: string[]) => {
@@ -112,24 +136,24 @@ describe('gitDiff', () => {
           return Promise.resolve('src/file.ts\n');
         }
         if (args[0] === 'rev-parse') {
-          return Promise.resolve('parent1234567\n');
+          return Promise.resolve('aaaa1234567\n');
         }
         return Promise.resolve('');
       });
 
-      await openCommitDiffInEditor('/workspace', 'commit9876543', 'src/file.ts');
+      await openCommitDiffInEditor('/workspace', 'cccc9876543', 'src/file.ts');
 
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'vscode.diff',
         expect.objectContaining({
           scheme: AUSPEX_GIT_SCHEME,
           path: '/src/file.ts',
-          query: expect.stringContaining('ref=parent1234567'),
+          query: expect.stringContaining('ref=aaaa1234567'),
         }),
         expect.objectContaining({
           scheme: AUSPEX_GIT_SCHEME,
           path: '/src/file.ts',
-          query: expect.stringContaining('ref=commit9876543'),
+          query: expect.stringContaining('ref=cccc9876543'),
         }),
         expect.stringContaining('file.ts'),
         expect.objectContaining({ preview: true, preserveFocus: false })
@@ -147,7 +171,7 @@ describe('gitDiff', () => {
         return Promise.resolve('');
       });
 
-      await openCommitDiffInEditor('/workspace', 'initcommit123', 'src/init.ts');
+      await openCommitDiffInEditor('/workspace', '1111c0aa170', 'src/init.ts');
 
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'vscode.diff',
@@ -155,9 +179,9 @@ describe('gitDiff', () => {
           query: expect.stringContaining('ref=EMPTY'),
         }),
         expect.objectContaining({
-          query: expect.stringContaining('ref=initcommit123'),
+          query: expect.stringContaining('ref=1111c0aa170'),
         }),
-        expect.stringContaining('(initial ↔ initcom)'),
+        expect.stringContaining('(initial ↔ 1111c0a)'),
         expect.anything()
       );
     });
@@ -168,12 +192,12 @@ describe('gitDiff', () => {
           return Promise.resolve('packages/core/index.ts\npackages/ui/button.tsx\n');
         }
         if (args[0] === 'rev-parse') {
-          return Promise.resolve('parent000\n');
+          return Promise.resolve('aaaa000\n');
         }
         return Promise.resolve('');
       });
 
-      await openCommitDiffInEditor('/workspace', 'feat123', 'packages/core');
+      await openCommitDiffInEditor('/workspace', 'fea7123', 'packages/core');
 
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'vscode.diff',
@@ -194,9 +218,9 @@ describe('gitDiff', () => {
 
       await openCommitDiffInEditor(
         '/workspace',
-        'targetSha111',
+        '7a59e75a111',
         'src/logic.ts',
-        'baseSha000'
+        'ba5e5a000'
       );
 
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
@@ -204,14 +228,14 @@ describe('gitDiff', () => {
         expect.objectContaining({
           scheme: AUSPEX_GIT_SCHEME,
           path: '/src/logic.ts',
-          query: expect.stringContaining('ref=baseSha000'),
+          query: expect.stringContaining('ref=ba5e5a000'),
         }),
         expect.objectContaining({
           scheme: AUSPEX_GIT_SCHEME,
           path: '/src/logic.ts',
-          query: expect.stringContaining('ref=targetSha111'),
+          query: expect.stringContaining('ref=7a59e75a111'),
         }),
-        expect.stringContaining('logic.ts (baseSha ↔ targetS)'),
+        expect.stringContaining('logic.ts (ba5e5a0 ↔ 7a59e75)'),
         expect.objectContaining({ preview: true, preserveFocus: false })
       );
     });

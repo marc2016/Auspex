@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dependencies**: `simple-git` 4 and current build and test tools fix the known vulnerabilities `npm audit` reported for the extension. Git now runs without the `GIT_*`, `EDITOR` and `PAGER` environment variables VS Code was started with.
 
 ### Fixed
+- **Commit diffs**: file versions are read from Git only for valid commit hashes.
 - **Coupling graph**: opening it with German as the language no longer crashes the view.
 - **Treemap**: selecting a file highlights the files coupled to it again, with their coupling percentage.
 - **Treemap texts**: the Code Health legend names the middle range and gives the ranges that match the colors (healthy from 9), and the German tooltip no longer shows "undefined" for files with several coupling partners.
