@@ -5,6 +5,9 @@ import { resolveLanguage, EXT_STRINGS } from '../i18n';
 
 export const AUSPEX_GIT_SCHEME = 'auspex-git';
 
+/** Full or abbreviated commit hash (SHA-1 or SHA-256). Anything else must not reach Git. */
+const COMMIT_HASH = /^[0-9a-f]{4,64}$/i;
+
 export class AuspexGitContentProvider implements vscode.TextDocumentContentProvider {
   async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
     try {
@@ -13,7 +16,7 @@ export class AuspexGitContentProvider implements vscode.TextDocumentContentProvi
       const ref = params.get('ref');
       const ws = params.get('ws');
 
-      if (!ref || ref === 'EMPTY' || !ws || !filePath) {
+      if (!ref || !COMMIT_HASH.test(ref) || !ws || !filePath) {
         return '';
       }
 
@@ -33,6 +36,12 @@ export async function openCommitDiffInEditor(
   baseCommitHash?: string
 ): Promise<void> {
   try {
+    for (const hash of [commitHash, baseCommitHash]) {
+      if (hash && !COMMIT_HASH.test(hash)) {
+        throw new Error(`Not a commit hash: ${hash}`);
+      }
+    }
+
     const git = simpleGit(workspacePath);
     let targetFile = relativeFilePath?.trim().replace(/\\/g, '/').replace(/^\/+/, '') || '';
 
