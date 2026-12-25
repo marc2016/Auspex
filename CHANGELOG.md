@@ -56,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Coupling graph**: opening it with German as the language no longer crashes the view.
 - **Call diagram**: choosing, changing or clearing the folder restriction fits the view to the new diagram (a small folder no longer appears as tiny boxes in a corner). New analysis results still keep the viewport.
+- **Treemap**: selecting a file highlights the files coupled to it again, with their coupling percentage.
 - **Call diagram**: a layout that finishes while the tab has no size (for example in a background tab) is no longer fitted to zoom 0; the fit runs as soon as the canvas has a size.
 - **Call diagram**: a folder restriction or focus without any functions shows the empty message instead of an empty canvas.
 

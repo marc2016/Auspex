@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { TreeNode } from '../src/analyzer/types';
+import { coupledDegreeByPath } from '../webview/src/utils/coupling';
 
 // Webview pure helper functions to test
 const CODE_EXTENSIONS = new Set([
@@ -592,8 +593,8 @@ describe('Webview Helpers', () => {
         linesAdded: 0,
         linesDeleted: 0,
         temporalCoupling: [
-          { partnerPath: '/src/repo.ts', partnerName: 'repo.ts', couplingDegree: 0.85, coChanges: 8, symmetricDegree: 0.75 },
-          { partnerPath: '/src/util.ts', partnerName: 'util.ts', couplingDegree: 0.3, coChanges: 3, symmetricDegree: 0.25 },
+          { filePath: '/src/repo.ts', couplingDegree: 0.85, coChanges: 8, totalCommits: 10 },
+          { filePath: '/src/util.ts', couplingDegree: 0.3, coChanges: 3, totalCommits: 10 },
         ],
       };
 
@@ -618,14 +619,11 @@ describe('Webview Helpers', () => {
         linesAdded: 0,
         linesDeleted: 0,
         temporalCoupling: [
-          { partnerPath: '/src/b.ts', partnerName: 'b.ts', couplingDegree: 0.75, coChanges: 6, symmetricDegree: 0.65 },
+          { filePath: '/src/b.ts', couplingDegree: 0.75, coChanges: 6, totalCommits: 10 },
         ],
       };
 
-      const partnerMap = new Map<string, number>();
-      for (const c of selectedNode.temporalCoupling!) {
-        partnerMap.set(c.partnerPath, c.couplingDegree);
-      }
+      const partnerMap = coupledDegreeByPath(selectedNode)!;
 
       function getTileState(path: string) {
         const isSelected = path === selectedNode.path;
@@ -661,6 +659,11 @@ describe('Webview Helpers', () => {
         coupledDegree: undefined,
         opacity: 0.35,
       });
+    });
+
+    it('has no coupled partners without a selection or without couplings', () => {
+      expect(coupledDegreeByPath(null)).toBeNull();
+      expect(coupledDegreeByPath({ temporalCoupling: [] } as unknown as TreeNode)).toBeNull();
     });
   });
 
