@@ -54,8 +54,20 @@ npm run build
 
 # Step 3: Bump Version in package.json
 echo ""
-echo "✍️ 3/3 Aktualisiere package.json Version auf v$TARGET_VER..."
+echo "✍️ 3/3 Aktualisiere package.json und CHANGELOG.md auf v$TARGET_VER..."
 npm version $TARGET_VER --no-git-tag-version > /dev/null
+
+# Move the unreleased changelog entries to the new version
+node - "$TARGET_VER" <<'EOF'
+const fs = require('fs');
+const version = process.argv[2];
+const heading = '## [Unreleased]';
+const text = fs.readFileSync('CHANGELOG.md', 'utf8');
+if (!text.includes(`## [${version}]`)) {
+  const date = new Date().toISOString().slice(0, 10);
+  fs.writeFileSync('CHANGELOG.md', text.replace(heading, `${heading}\n\n---\n\n## [${version}] - ${date}`));
+}
+EOF
 
 # Step 4: Git Commit & Tag
 echo ""
