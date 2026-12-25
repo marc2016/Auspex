@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import type { AnalysisSnapshot } from '../src/analyzer/types';
 
 vi.mock('vscode', () => {
@@ -35,9 +35,9 @@ import { makeSnapshot } from './fixtures';
 
 describe('AuspexSidebarProvider', () => {
   let workspacePath: string;
-  let onOpenTreemap: ReturnType<typeof vi.fn>;
-  let onRescan: ReturnType<typeof vi.fn>;
-  let onOpenHelp: ReturnType<typeof vi.fn>;
+  let onOpenTreemap: Mock<() => void>;
+  let onRescan: Mock<() => Promise<void>>;
+  let onOpenHelp: Mock<() => void>;
   let provider: AuspexSidebarProvider;
   let mockWebviewView: any;
   let messageHandler: ((msg: any) => Promise<void>) | null;
