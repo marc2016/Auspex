@@ -1,0 +1,32 @@
+name: Task
+description: Something to build, change or document.
+labels: ['status: open']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue is one task, and one OpenSpec change (see AGENTS.md).
+        After filing, add the area label you choose below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: A sentence or two on what should change and why.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - 'area: analysis (scanning, metrics, call resolution, Jira)'
+        - 'area: views (sidebar, treemap, diagrams and other views)'
+        - 'area: release (CI, packaging, publishing, process)'
+    validations:
+      required: true
+  - type: input
+    id: change
+    attributes:
+      label: OpenSpec change
+      description: Leave empty for now. Whoever starts the work names the change, e.g. openspec/changes/add-call-hierarchy.
+      placeholder: openspec/changes/<name>

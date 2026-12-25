@@ -1,0 +1,2 @@
+# Blank issues stay possible: agents file issues through the API with their labels.
+blank_issues_enabled: true

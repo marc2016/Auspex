@@ -9,5 +9,8 @@ tsconfig.json
 vite.config.ts
 vitest.config.ts
 plan.md
+AGENTS.md
+CLAUDE.md
+scripts/**
 node_modules/**
 *.vsix

@@ -1,0 +1,88 @@
+name: Issue status
+
+# Keeps the Status field of the project board in step with the issues: the
+# `status:` labels lead and the board follows (see AGENTS.md). A pull request
+# that closes an issue moves it to `status: in review` while it is open.
+#
+# Needs the secret PROJECT_TOKEN (a token of the board's owner that may read and
+# write Projects) and the variable PROJECT_URL (the board's address). Without
+# them the labels are still kept and the board is left alone.
+
+on:
+  issues:
+    types: [opened, closed, reopened, labeled, unlabeled]
+  # pull_request, not pull_request_target: GitHub refuses pull_request_target on
+  # public repositories by default. Pull requests from forks get a read-only token
+  # and no secrets, so for them the issues are left alone.
+  pull_request:
+    types: [opened, reopened, edited, ready_for_review, converted_to_draft, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per issue or pull request at a time, in order; the manual run alone.
+  group: issue-status-${{ github.event.issue.number || github.event.pull_request.number || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  issue:
+    name: Issue
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Update the board
+        run: scripts/sync-issue-status.sh "$ISSUE"
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_URL: ${{ vars.PROJECT_URL }}
+
+  pull-request:
+    name: Pull request
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Pull request from a fork
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: echo "::notice::Pull request from a fork; its issues are left alone. Move them by label."
+      - uses: actions/checkout@v5
+        if: github.event.pull_request.head.repo.full_name == github.repository
+      - name: Move the closed issues and update the board
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        run: scripts/sync-issue-status.sh --pr
+        env:
+          PR_ACTION: ${{ github.event.action }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_URL: ${{ vars.PROJECT_URL }}
+
+  all:
+    name: All issues
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Update the board for every issue
+        run: scripts/sync-issue-status.sh --all
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_URL: ${{ vars.PROJECT_URL }}
